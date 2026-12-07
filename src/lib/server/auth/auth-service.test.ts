@@ -1,0 +1,83 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { createLogger } from '../logger.ts';
+import { AuthService, GUILDS_TTL_MS } from './auth-service.ts';
+import { SessionStore } from './session-store.ts';
+
+const silentLogger = createLogger('error', () => undefined);
+
+function discordApi(guilds: () => { id: string }[]): typeof fetch {
+	return vi.fn<typeof fetch>((input) => {
+		const path = new URL(input instanceof Request ? input.url : input).pathname;
+		if (path.endsWith('/oauth2/token')) {
+			return Promise.resolve(
+				Response.json({ access_token: 'abc', token_type: 'Bearer', expires_in: 3600 })
+			);
+		}
+		if (path.endsWith('/users/@me')) {
+			return Promise.resolve(
+				Response.json({ id: '1', username: 'user', global_name: null, avatar: null })
+			);
+		}
+		return Promise.resolve(Response.json(guilds()));
+	});
+}
+
+function createAuth(guilds: () => { id: string }[]): AuthService {
+	return new AuthService(
+		{ clientId: 'id', clientSecret: 'secret', fetcher: discordApi(guilds) },
+		new SessionStore(),
+		silentLogger
+	);
+}
+
+describe('AuthService', () => {
+	beforeEach(() => {
+		vi.useFakeTimers();
+	});
+
+	afterEach(() => {
+		vi.useRealTimers();
+	});
+
+	it('creates a session with the user and their guilds', async () => {
+		const auth = createAuth(() => [{ id: 'g1' }]);
+		const session = auth.getSession(await auth.completeLogin('code', 'uri'));
+
+		expect(session?.user).toMatchObject({ id: '1', displayName: 'user' });
+		expect([...(session?.guildIds ?? [])]).toEqual(['g1']);
+	});
+
+	it('reads the guilds again once they are stale', async () => {
+		let guilds = [{ id: 'g1' }];
+		const auth = createAuth(() => guilds);
+		const session = auth.getSession(await auth.completeLogin('code', 'uri'));
+		if (session === undefined) throw new Error('no session');
+
+		guilds = [{ id: 'g1' }, { id: 'g2' }];
+		expect((await auth.guildIds(session)).size).toBe(1);
+
+		vi.advanceTimersByTime(GUILDS_TTL_MS);
+		expect((await auth.guildIds(session)).size).toBe(2);
+	});
+
+	it('keeps the last guilds when Discord fails', async () => {
+		let fail = false;
+		const auth = createAuth(() => {
+			if (fail) throw new Error('down');
+			return [{ id: 'g1' }];
+		});
+		const session = auth.getSession(await auth.completeLogin('code', 'uri'));
+		if (session === undefined) throw new Error('no session');
+
+		fail = true;
+		vi.advanceTimersByTime(GUILDS_TTL_MS);
+		expect([...(await auth.guildIds(session))]).toEqual(['g1']);
+	});
+
+	it('ends the session on logout', async () => {
+		const auth = createAuth(() => []);
+		const token = await auth.completeLogin('code', 'uri');
+		auth.logout(token);
+		expect(auth.getSession(token)).toBeUndefined();
+	});
+});

@@ -1,0 +1,92 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import TrackActions from './TrackActions.svelte';
+	import TrackRow from './TrackRow.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
+	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
+	import type { CatalogTrack } from '#lib/types/catalog.ts';
+	import type { QueuePosition } from '#lib/types/player.ts';
+
+	interface Props {
+		title: string;
+		subtitle?: string | undefined;
+		tracks: readonly CatalogTrack[];
+		onplay: (trackIds: string[], position: QueuePosition) => void;
+		/** Shows "play all" and "add all"; for collections such as playlists, not search results. */
+		playable?: boolean;
+		/** Shown when there are no tracks. */
+		empty?: string;
+		/** Extra buttons next to the title, such as rename or delete. */
+		headerActions?: Snippet;
+		/** Extra buttons on each row, such as "remove from playlist". */
+		rowActions?: Snippet<[CatalogTrack]>;
+	}
+
+	let {
+		title,
+		subtitle,
+		tracks,
+		onplay,
+		playable = false,
+		empty,
+		headerActions,
+		rowActions
+	}: Props = $props();
+	const locale = getLocale();
+	const allIds = $derived(tracks.map((item) => item.id));
+</script>
+
+<!-- A titled list of tracks with per-track actions: search results, favorites, playlists. -->
+<section class="flex flex-col gap-4">
+	<div class="flex flex-wrap items-end justify-between gap-4">
+		<div class="min-w-0">
+			<h1 class="truncate text-3xl font-bold tracking-tight">{title}</h1>
+			{#if subtitle !== undefined}
+				<p class="text-sm text-text-muted">{subtitle}</p>
+			{/if}
+		</div>
+		<div class="flex flex-wrap items-center gap-2">
+			{#if playable && tracks.length > 0}
+				<Button
+					onclick={() => {
+						onplay(allIds, 'now');
+					}}
+				>
+					{locale.t('web.track.playAll')}
+				</Button>
+				<Button
+					variant="ghost"
+					onclick={() => {
+						onplay(allIds, 'last');
+					}}
+				>
+					{locale.t('web.track.addAll')}
+				</Button>
+			{/if}
+			{@render headerActions?.()}
+		</div>
+	</div>
+
+	{#if tracks.length === 0 && empty !== undefined}
+		<p class="text-text-muted">{empty}</p>
+	{:else}
+		<ol class="flex flex-col">
+			{#each tracks as item, index (item.id)}
+				<li>
+					<TrackRow track={item.track} number={index + 1}>
+						{#snippet actions()}
+							<TrackActions
+								track={item.track}
+								trackRef={{ catalogId: item.id }}
+								onplay={(position: QueuePosition) => {
+									onplay([item.id], position);
+								}}
+							/>
+							{@render rowActions?.(item)}
+						{/snippet}
+					</TrackRow>
+				</li>
+			{/each}
+		</ol>
+	{/if}
+</section>

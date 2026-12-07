@@ -1,5 +1,13 @@
-node_modules
-interface
-readme
-client/node_modules
+# Only the sources go into the build context: never secrets, local data or build output.
 .env
+.env.*
+!.env.example
+data
+build
+.svelte-kit
+node_modules
+.git
+.github
+.vscode
+.ai
+*.md

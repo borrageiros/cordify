@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/* Design tokens. Components use these only; add a token instead of hardcoding a value. */
+@theme {
+	/* Discord's dark palette, with Spotify's green (the logo's) in place of Discord's blurple. */
+	--color-sidebar: #1e2124;
+	--color-bg: #282b30;
+	--color-surface: #36393e;
+	--color-surface-hover: #424549;
+	--color-border: #424549;
+	--color-text: #f2f3f5;
+	--color-text-muted: #b9bbbe;
+	--color-accent: #1db954;
+	--color-accent-hover: #1ed760;
+	--color-on-accent: #0b1f12;
+	--color-danger: oklch(0.68 0.19 25);
+
+	/* Height of the bottom dock: the player bar and, beside it, the sidebar's profile, so their
+	   top borders line up. */
+	--spacing-dock: 6rem;
+
+	--radius-card: 1rem;
+	--radius-pill: 9999px;
+
+	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+	/* The bars of the sign-in equalizer; each bar sets its own duration and delay. */
+	--animate-equalizer: equalizer 1s ease-in-out infinite alternate;
+
+	@keyframes equalizer {
+		from {
+			transform: scaleY(0.15);
+		}
+		to {
+			transform: scaleY(1);
+		}
+	}
+}
+
+@layer base {
+	html {
+		color-scheme: dark;
+	}
+
+	body {
+		@apply bg-bg font-sans text-text antialiased;
+	}
+
+	/* Scrollbars are hidden everywhere; wheel, touch and keyboard still scroll. The pseudo-element
+	   is for browsers without `scrollbar-width`. */
+	* {
+		scrollbar-width: none;
+	}
+
+	*::-webkit-scrollbar {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		*::before,
+		*::after {
+			transition-duration: 0s !important;
+			animation-duration: 0s !important;
+		}
+	}
+}

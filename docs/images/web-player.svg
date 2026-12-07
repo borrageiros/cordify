@@ -1,0 +1,141 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 760" width="1280" height="760" font-family="Inter, 'Segoe UI', system-ui, -apple-system, sans-serif">
+<defs>
+<linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7a59"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient>
+<linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1db954"/><stop offset="1" stop-color="#0f3d5c"/></linearGradient>
+<linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9d423"/><stop offset="1" stop-color="#ff4e50"/></linearGradient>
+<linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#43cea2"/><stop offset="1" stop-color="#185a9d"/></linearGradient>
+<linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c471f5"/><stop offset="1" stop-color="#fa71cd"/></linearGradient>
+<linearGradient id="g5" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4facfe"/><stop offset="1" stop-color="#00f2fe"/></linearGradient>
+<linearGradient id="g6" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f7971e"/><stop offset="1" stop-color="#ffd200"/></linearGradient>
+<linearGradient id="g7" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#667eea"/><stop offset="1" stop-color="#764ba2"/></linearGradient>
+<linearGradient id="g8" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ee0979"/><stop offset="1" stop-color="#ff6a00"/></linearGradient>
+<mask id="logo-mask"><rect width="256" height="256" fill="white"/><path fill="black" d="M189.2 76.5c-11.2-5.1-23.2-8.9-35.7-11.1-1.5 2.8-3.3 6.5-4.5 9.4-13.3-2-26.6-2-39.7 0-1.2-2.9-3-6.6-4.6-9.4-12.5 2.2-24.5 6-35.7 11.1-22.6 33.8-28.7 66.8-25.7 99.3 15 11.1 29.6 17.8 43.9 22.2 3.5-4.8 6.7-9.9 9.4-15.3-5.2-1.9-10.1-4.3-14.8-7.1 1.2-.9 2.5-1.8 3.6-2.8 28.5 13.2 59.5 13.2 87.7 0 1.2 1 2.4 1.9 3.6 2.8-4.7 2.8-9.6 5.2-14.8 7.1 2.7 5.4 5.9 10.5 9.4 15.3 14.3-4.4 28.9-11.1 43.9-22.2 3.6-37.6-6.1-70.3-25.7-99.3zM103.5 155c-8.6 0-15.6-7.9-15.6-17.6s6.9-17.6 15.6-17.6c8.7 0 15.7 7.9 15.6 17.6 0 9.7-6.9 17.6-15.6 17.6zm49 0c-8.6 0-15.6-7.9-15.6-17.6s6.9-17.6 15.6-17.6c8.7 0 15.7 7.9 15.6 17.6 0 9.7-6.9 17.6-15.6 17.6z"/></mask>
+<clipPath id="frame"><rect width="1280" height="760" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="1280" height="760" fill="#282b30"/>
+<rect width="240" height="760" fill="#1e2124"/>
+<g transform="translate(24 26) scale(0.125)"><circle cx="128" cy="128" r="128" fill="#1db954" mask="url(#logo-mask)"/></g>
+<text x="66" y="49" font-size="20" font-weight="700" fill="#f2f3f5" text-anchor="start">Cordify</text>
+<text x="24" y="104" font-size="11" font-weight="600" fill="#b9bbbe" text-anchor="start" letter-spacing="1.5">YOUR SERVERS</text>
+<rect x="24" y="118" width="40" height="40" rx="12" fill="url(#g1)"/>
+<rect x="21" y="115" width="46" height="46" rx="14" fill="none" stroke="#1db954" stroke-width="2"/>
+<rect x="74" y="118" width="40" height="40" rx="12" fill="url(#g4)"/>
+<rect x="124" y="118" width="40" height="40" rx="12" fill="url(#g6)"/>
+<rect x="174" y="118" width="40" height="40" rx="12" fill="url(#g3)"/>
+<text x="24" y="196" font-size="11" font-weight="600" fill="#b9bbbe" text-anchor="start" letter-spacing="1.5">YOUR LIBRARY</text>
+<path d="M12 5v14M5 12h14" transform="translate(204 184) scale(0.6666666666666666)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="12" y="210" width="216" height="52" rx="10" fill="#424549"/>
+<rect x="20" y="216" width="40" height="40" rx="6" fill="url(#g7)"/>
+<path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.8 5 6.3 5c2 0 3.3 1.1 5.7 3.5C14.4 6.1 15.7 5 17.7 5c3.5 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z" transform="translate(30 226) scale(0.8333333333333334)" fill="#f2f3f5"/>
+<text x="70" y="233" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Liked songs</text>
+<text x="70" y="251" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">48 songs</text>
+<rect x="20" y="270" width="40" height="40" rx="6" fill="url(#g5)"/>
+<text x="70" y="287" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Lofi nights</text>
+<text x="70" y="305" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Personal · 32</text>
+<rect x="20" y="326" width="40" height="40" rx="6" fill="url(#g2)"/>
+<text x="70" y="343" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Road trip</text>
+<text x="70" y="361" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Server · 21</text>
+<rect x="20" y="382" width="40" height="40" rx="6" fill="url(#g8)"/>
+<text x="70" y="399" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Gym mode</text>
+<text x="70" y="417" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Personal · 18</text>
+<line x1="0" y1="664" x2="240" y2="664" stroke="#424549"/>
+<circle cx="44" cy="712" r="16" fill="url(#g0)"/>
+<text x="70" y="717" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">nova</text>
+<rect x="264" y="28" width="40" height="40" rx="10" fill="url(#g1)"/>
+<text x="318" y="58" font-size="26" font-weight="700" fill="#f2f3f5" text-anchor="start">Lo-fi Lounge</text>
+<rect x="264" y="86" width="672" height="46" rx="23" fill="#36393e"/>
+<path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5" transform="translate(282 98) scale(0.8333333333333334)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="314" y="114" font-size="15" font-weight="400" fill="#b9bbbe" text-anchor="start">What do you want to play?</text>
+<text x="264" y="182" font-size="20" font-weight="700" fill="#f2f3f5" text-anchor="start">Recommended for this server</text>
+<rect x="264" y="204" width="150" height="150" rx="8" fill="url(#g0)"/>
+<circle cx="372.0" cy="249.0" r="33.0" fill="#ffffff" opacity="0.18"/>
+<text x="264" y="378" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Midnight Drive</text>
+<text x="264" y="397" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Neon Coast</text>
+<rect x="426" y="194" width="170" height="232" rx="14" fill="#36393e"/>
+<rect x="436" y="204" width="150" height="150" rx="8" fill="url(#g2)"/>
+<circle cx="544.0" cy="249.0" r="33.0" fill="#ffffff" opacity="0.18"/>
+<circle cx="560" cy="328" r="20" fill="#1db954"/>
+<path d="M7 4.5v15l12.5-7.5z" transform="translate(550 318) scale(0.8333333333333334)" fill="#0b1f12"/>
+<text x="436" y="378" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Golden Hour</text>
+<text x="436" y="397" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Lumen Park</text>
+<path d="M3 6h13M3 12h9M3 18h9M16 15l5 3-5 3z" transform="translate(436 406) scale(0.6666666666666666)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 6h12M3 12h12M3 18h7M17 13v8M13 17h8" transform="translate(462 406) scale(0.6666666666666666)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.8 5 6.3 5c2 0 3.3 1.1 5.7 3.5C14.4 6.1 15.7 5 17.7 5c3.5 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z" transform="translate(488 406) scale(0.6666666666666666)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="608" y="204" width="150" height="150" rx="8" fill="url(#g3)"/>
+<circle cx="716.0" cy="249.0" r="33.0" fill="#ffffff" opacity="0.18"/>
+<text x="608" y="378" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Ocean Static</text>
+<text x="608" y="397" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Pale Harbor</text>
+<rect x="780" y="204" width="150" height="150" rx="8" fill="url(#g4)"/>
+<circle cx="888.0" cy="249.0" r="33.0" fill="#ffffff" opacity="0.18"/>
+<text x="780" y="378" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Satellite Bloom</text>
+<text x="780" y="397" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Velvet Arcade</text>
+<text x="264" y="466" font-size="20" font-weight="700" fill="#f2f3f5" text-anchor="start">Recently played</text>
+<rect x="256" y="484" width="688" height="52" rx="10" fill="#424549"/>
+<text x="276" y="515" font-size="13" font-weight="400" fill="#b9bbbe" text-anchor="end">1</text>
+<rect x="288" y="490" width="40" height="40" rx="6" fill="url(#g5)"/>
+<text x="340" y="507" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">The Quiet Hours</text>
+<text x="340" y="525" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Lumen Park</text>
+<text x="844" y="515" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="end">3:42</text>
+<path d="M3 6h13M3 12h9M3 18h9M16 15l5 3-5 3z" transform="translate(888 502) scale(0.6666666666666666)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.8 5 6.3 5c2 0 3.3 1.1 5.7 3.5C14.4 6.1 15.7 5 17.7 5c3.5 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z" transform="translate(916 502) scale(0.6666666666666666)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="276" y="573" font-size="13" font-weight="400" fill="#b9bbbe" text-anchor="end">2</text>
+<rect x="288" y="548" width="40" height="40" rx="6" fill="url(#g6)"/>
+<text x="340" y="565" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Paper Planets</text>
+<text x="340" y="583" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Neon Coast</text>
+<text x="844" y="573" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="end">4:05</text>
+<text x="276" y="631" font-size="13" font-weight="400" fill="#b9bbbe" text-anchor="end">3</text>
+<rect x="288" y="606" width="40" height="40" rx="6" fill="url(#g7)"/>
+<text x="340" y="623" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Low Tide</text>
+<text x="340" y="641" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Pale Harbor</text>
+<text x="844" y="631" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="end">2:58</text>
+<text x="968" y="50" font-size="14" font-weight="700" fill="#f2f3f5" text-anchor="start">Now playing</text>
+<rect x="968" y="66" width="288" height="288" rx="12" fill="url(#g8)"/>
+<circle cx="1175.36" cy="152.39999999999998" r="63.36" fill="#ffffff" opacity="0.18"/>
+<text x="968" y="384" font-size="20" font-weight="700" fill="#f2f3f5" text-anchor="start">Neon Skyline</text>
+<text x="968" y="406" font-size="14" font-weight="400" fill="#b9bbbe" text-anchor="start">Velvet Arcade</text>
+<text x="968" y="430" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Added by nova</text>
+<text x="968" y="474" font-size="18" font-weight="700" fill="#f2f3f5" text-anchor="start">Up next</text>
+<text x="1256" y="474" font-size="13" font-weight="600" fill="#b9bbbe" text-anchor="end">Clear queue</text>
+<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" transform="translate(968 504) scale(0.75)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="519" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="end">1</text>
+<rect x="1006" y="496" width="36" height="36" rx="6" fill="url(#g2)"/>
+<text x="1052" y="511" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Golden Hour</text>
+<text x="1052" y="528" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Lumen Park</text>
+<rect x="960" y="544" width="300" height="48" rx="10" fill="#424549" opacity="0.6"/>
+<rect x="968" y="596" width="284" height="2" rx="1" fill="#1db954"/>
+<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" transform="translate(968 558) scale(0.75)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="573" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="end">2</text>
+<rect x="1006" y="550" width="36" height="36" rx="6" fill="url(#g6)"/>
+<text x="1052" y="565" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Paper Planets</text>
+<text x="1052" y="582" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Neon Coast</text>
+<path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" transform="translate(968 612) scale(0.75)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="998" y="627" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="end">3</text>
+<rect x="1006" y="604" width="36" height="36" rx="6" fill="url(#g7)"/>
+<text x="1052" y="619" font-size="13" font-weight="600" fill="#f2f3f5" text-anchor="start">Low Tide</text>
+<text x="1052" y="636" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Pale Harbor</text>
+<rect x="240" y="664" width="1040" height="96" fill="#1e2124"/>
+<line x1="240" y1="664" x2="1280" y2="664" stroke="#424549"/>
+<rect x="264" y="684" width="56" height="56" rx="6" fill="url(#g8)"/>
+<circle cx="304.32" cy="700.8" r="12.32" fill="#ffffff" opacity="0.18"/>
+<text x="334" y="707" font-size="14" font-weight="600" fill="#f2f3f5" text-anchor="start">Neon Skyline</text>
+<text x="334" y="726" font-size="12" font-weight="400" fill="#b9bbbe" text-anchor="start">Velvet Arcade</text>
+<path d="M12 20s-7-4.4-9.3-8.6C1.2 8.6 2.8 5 6.3 5c2 0 3.3 1.1 5.7 3.5C14.4 6.1 15.7 5 17.7 5c3.5 0 5.1 3.6 3.6 6.4C19 15.6 12 20 12 20z" transform="translate(448 700) scale(0.8333333333333334)" fill="#1db954"/>
+<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" transform="translate(650 684) scale(0.75)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M19 5.5v13L9.5 12zM5 5h2.5v14H5z" transform="translate(698 683) scale(0.8333333333333334)" fill="#f2f3f5"/>
+<circle cx="760" cy="693" r="20" fill="#f2f3f5"/>
+<rect x="754" y="685" width="4" height="16" fill="#282b30"/><rect x="762" y="685" width="4" height="16" fill="#282b30"/>
+<path d="M5 5.5v13l9.5-6.5zM16.5 5h2.5v14h-2.5z" transform="translate(802 683) scale(0.8333333333333334)" fill="#f2f3f5"/>
+<path d="M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3" transform="translate(852 684) scale(0.75)" fill="none" stroke="#1db954" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="554" y="734" font-size="11" font-weight="400" fill="#b9bbbe" text-anchor="end">1:24</text>
+<rect x="564" y="728" width="392" height="4" rx="2" fill="#424549"/>
+<rect x="564" y="728" width="150" height="4" rx="2" fill="#f2f3f5"/>
+<circle cx="714" cy="730" r="6" fill="#f2f3f5"/>
+<text x="966" y="734" font-size="11" font-weight="400" fill="#b9bbbe" text-anchor="start">3:51</text>
+<path d="M6 8a4 4 0 1 0 0 8c2 0 3.5-1.5 6-4s4-4 6-4a4 4 0 1 1 0 8c-2 0-3.5-1.5-6-4S8 8 6 8z" transform="translate(1052 690) scale(0.8333333333333334)" fill="none" stroke="#1db954" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M3 6h18M3 12h18M3 18h12" transform="translate(1090 690) scale(0.8333333333333334)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M11 5L6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14" transform="translate(1128 690) scale(0.8333333333333334)" fill="none" stroke="#b9bbbe" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1158" y="698" width="96" height="4" rx="2" fill="#424549"/><rect x="1158" y="698" width="48" height="4" rx="2" fill="#f2f3f5"/>
+</g>
+<rect x="0.5" y="0.5" width="1279" height="759" rx="14" fill="none" stroke="#424549"/>
+</svg>

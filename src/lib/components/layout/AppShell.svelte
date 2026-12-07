@@ -1,0 +1,29 @@
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import AppHeader from './AppHeader.svelte';
+	import Sidebar from './Sidebar.svelte';
+	import type { GuildSummary, SessionUser } from '#lib/types/user.ts';
+
+	interface Props {
+		user: SessionUser | null;
+		/** `null` when signed out: the shell then has no sidebar. */
+		guilds: readonly GuildSummary[] | null;
+		activeGuildId: string | undefined;
+		children: Snippet;
+	}
+
+	let { user, guilds, activeGuildId, children }: Props = $props();
+</script>
+
+<!-- Fixed to the viewport: every column scrolls on its own, only where the pointer is. -->
+<div class="flex h-dvh overflow-hidden">
+	{#if guilds !== null && user !== null}
+		<Sidebar {user} {guilds} {activeGuildId} />
+	{/if}
+	<div class="flex min-w-0 flex-1 flex-col overflow-y-auto overscroll-contain px-4 sm:px-6">
+		<AppHeader {user} hasSidebar={guilds !== null} />
+		<main class="flex min-h-0 flex-1 flex-col">
+			{@render children()}
+		</main>
+	</div>
+</div>

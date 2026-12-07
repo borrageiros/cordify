@@ -1,0 +1,29 @@
+import { requireVoiceAccess } from '#lib/server/access/voice-access.ts';
+import { noticeEmbed } from '../embeds/notice-embeds.ts';
+import type { GuildPlayer } from '#lib/server/player/guild-player.ts';
+import type {
+	CommandContext,
+	CommandHandler,
+	GuildCommandInteraction
+} from '../command-context.ts';
+
+/** Runs the change and returns the public reply, a one-line notice. */
+export type PlayerCommandAction = (
+	player: GuildPlayer,
+	interaction: GuildCommandInteraction,
+	t: CommandContext['t']
+) => Promise<string>;
+
+/**
+ * Builds the handler of a command that changes the guild's existing player: checks that the
+ * caller is in the bot's channel, runs `action`, and replies publicly with its notice.
+ * Fails with `NOTHING_PLAYING` when the bot is not in a channel.
+ */
+export function playerCommand(action: PlayerCommandAction): CommandHandler {
+	return async (interaction, { players, voice, t }) => {
+		const player = players.require(interaction.guildId);
+		requireVoiceAccess(voice, interaction.user.id, player.voiceChannelId);
+		const notice = await action(player, interaction, t);
+		await interaction.reply({ embeds: [noticeEmbed(notice)] });
+	};
+}

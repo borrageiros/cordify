@@ -1,0 +1,22 @@
+// See https://svelte.dev/docs/kit/types#app.d.ts
+// for information about these interfaces
+import type { Session } from '#lib/server/auth/session-store.ts';
+import type { LibraryView } from '#lib/types/library.ts';
+
+declare global {
+	namespace App {
+		interface Locals {
+			/** The signed-in user's session, or `null` for visitors. */
+			session: Session | null;
+			/** Raw session token from the cookie, needed to log out. */
+			sessionToken: string | null;
+		}
+
+		interface PageData {
+			/** Set on a guild's pages, so the shell's sidebar can show the library there. */
+			library?: LibraryView;
+		}
+	}
+}
+
+export {};

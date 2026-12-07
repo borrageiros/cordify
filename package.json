@@ -1,39 +1,50 @@
 {
-  "name": "musigeiros",
-  "version": "2.0.0",
-  "main": "index.js",
-  "author": "borrageiros",
-  "license": "MIT",
-  "scripts": {
-    "installation": "yarn install && cd client && yarn install && yarn build",
-    "prestart": "test -d interface || yarn build:client",
-    "start": "node src/index.js",
-    "build:client": "cd client && yarn build",
-    "dev": "concurrently \"yarn dev:server\" \"yarn dev:client\"",
-    "dev:client": "cd client && yarn dev",
-    "dev:server": "nodemon",
-    "update-dependencies": "ncu -u --filter '@discord-player/extractor,discord-player-youtubei,discord-player,discord.js,@discordjs/opus,@discordjs/voice,ytdl-core,@ffmpeg-installer/ffmpeg,opusscript'"
-  },
-  "dependencies": {
-    "@discord-player/extractor": "^7.1.0",
-    "@discordjs/opus": "^0.10.0",
-    "@discordjs/voice": "^0.18.0",
-    "@ffmpeg-installer/ffmpeg": "^1.1.0",
-    "body-parser": "^1.20.3",
-    "concurrently": "^9.0.1",
-    "cors": "^2.8.5",
-    "discord-player": "^7.1.0",
-    "discord-player-youtubei": "^1.5.0",
-    "discord.js": "^14.21.0",
-    "dotenv": "^16.4.5",
-    "express": "^4.21.1",
-    "mediaplex": "^0.0.9",
-    "npm-check-updates": "^17.1.4",
-    "opusscript": "^0.1.1",
-    "socket.io": "^4.8.0",
-    "ytdl-core": "^4.11.5"
-  },
-  "devDependencies": {
-    "nodemon": "^3.1.7"
-  }
+	"name": "cordify",
+	"version": "3.0.0",
+	"private": true,
+	"type": "module",
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
+		"lint": "prettier --check . && eslint .",
+		"format": "prettier --write .",
+		"test": "vitest run",
+		"test:watch": "vitest",
+		"commands:register": "bun scripts/register-commands.ts"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@sveltejs/adapter-node": "^6.0.6",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@tailwindcss/vite": "^4.3.5",
+		"@types/node": "^26",
+		"eslint": "^10.15.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.14.0",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
+		"prettier-plugin-tailwindcss": "^0.8.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"tailwindcss": "^4.3.5",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.72.2",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.2"
+	},
+	"dependencies": {
+		"discord.js": "^14.28.1",
+		"lavalink-client": "^2.11.2",
+		"zod": "^4.6.7"
+	}
 }

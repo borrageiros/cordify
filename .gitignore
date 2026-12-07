@@ -1,8 +1,27 @@
-.env
 node_modules
-interface
-client/node_modules
-yarn-error.log
-client/yarn-error.log
-.vscode
-downloads
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Local database
+/data
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
