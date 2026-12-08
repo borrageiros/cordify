@@ -63,6 +63,7 @@
 	<a
 		{href}
 		class={classes}
+		{onclick}
 		target={opensInNewTab ? '_blank' : undefined}
 		rel={opensInNewTab ? 'noopener noreferrer' : undefined}
 	>

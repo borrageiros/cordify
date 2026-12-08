@@ -9,7 +9,8 @@
 	import {
 		createdPlaylistSchema,
 		type LibraryView,
-		type PlaylistScope
+		type PlaylistScope,
+		type PlaylistSource
 	} from '#lib/types/library.ts';
 
 	interface Props {
@@ -35,9 +36,13 @@
 				: 'text-text-muted hover:bg-surface hover:text-text'
 		].join(' ');
 
-	async function create(name: string, scope: PlaylistScope): Promise<boolean> {
+	async function create(source: PlaylistSource, scope: PlaylistScope): Promise<boolean> {
 		const created = createdPlaylistSchema.safeParse(
-			await library.send({ type: 'createPlaylist', name, scope, tracks: [] })
+			await library.send(
+				source.kind === 'empty'
+					? { type: 'createPlaylist', name: source.name, scope, tracks: [] }
+					: { type: 'importPlaylist', url: source.url, scope }
+			)
 		);
 		if (!created.success) return false;
 		creating = false;
@@ -62,7 +67,7 @@
 		/>
 	</div>
 	{#if creating}
-		<div class="px-3 pb-2"><CreatePlaylistForm oncreate={create} /></div>
+		<div class="px-3 pb-2"><CreatePlaylistForm oncreate={create} allowLink /></div>
 	{/if}
 	<ul class="flex flex-col gap-1 overflow-y-auto">
 		<li>

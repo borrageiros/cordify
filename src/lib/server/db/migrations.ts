@@ -67,5 +67,13 @@ export const MIGRATIONS: readonly string[] = [
 		-- 0 or 1.
 		autoplay INTEGER NOT NULL DEFAULT 0 CHECK (autoplay IN (0, 1))
 	) STRICT;
+	`,
+	`
+	-- The admin statistics filter plays by time across every guild.
+	CREATE INDEX plays_by_time ON plays (played_at);
+	`,
+	`
+	-- A person's own statistics filter plays by who asked for them.
+	CREATE INDEX plays_by_requester_time ON plays (requester_id, played_at);
 	`
 ];

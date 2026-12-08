@@ -19,7 +19,7 @@ Audio comes from free public Lavalink nodes, used through `lavalink-client`. Nod
 
 - **Node fallback**: when the active node disconnects or fails, move the affected players to the next healthy node, keeping the current track and position when possible.
 - **Source fallback**: search sources are tried in order: `youtube`, `spotify`, `tidal`, `deezer`, `soundcloud`. This order is a single constant. Skip sources that the node does not support.
-- **Related tracks** (`related.ts`), for recommendations and autoplay: Spotify recommendations (`sprec:`) for Spotify tracks when the node has Spotify, otherwise the seed's YouTube mix (finding the seed on YouTube first when it comes from another source). Each step that fails falls through to the next, and the result may be empty: recommendations are optional, so this never throws.
+- **Related tracks** (`related.ts`), for recommendations, autoplay and radios: Spotify recommendations (`sprec:`) for Spotify tracks when the node has Spotify, otherwise the seed's YouTube mix (finding the seed on YouTube first when it comes from another source). Each step that fails falls through to the next, and the result may be empty: recommendations are optional, so this never throws.
 - Every fallback is logged at `warn` level, with the node or source involved.
 - If no node or source can serve a request, throw a domain error. Never fail silently.
 
@@ -37,5 +37,6 @@ The library has its own queue and autoplay logic. It is configured (`lavalink-ma
 
 - `lavalink/` exposes a small API to `player/` (search, play, stop, seek, set volume, set equalizer...). The rest of the app never uses `lavalink-client` directly.
 - The equalizer is the app's five bands (`#lib/types/equalizer.ts`), turned into Lavalink's fifteen by `equalizer-bands.ts`. Nodes can turn filters off: a node whose `/v4/info` does not list `equalizer` refuses it with `EQUALIZER_UNAVAILABLE`.
+- Effects (`#lib/types/effects.ts`: speed and pitch) become the `timescale` filter in `effect-filters.ts`, sent together with the equalizer in one filter update. A node without `timescale` refuses them with `EFFECTS_UNAVAILABLE`. Lavalink reports positions in track time, so `PositionClock` advances at the effects' speed (`playbackRate`), and so does the browser's interpolation.
 - Node passwords are secrets: never log them and never send them to the client.
 - Public nodes are untrusted. Track URLs from them (`uri`, `artworkUrl`) go through `webUrlOrNull` when mapped, so only http(s) URLs reach links and images on the web.

@@ -1,9 +1,12 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import GuildHeader from './GuildHeader.svelte';
+	import KeyboardShortcuts from '#lib/components/player/KeyboardShortcuts.svelte';
+	import LiveNotices from '#lib/components/player/LiveNotices.svelte';
+	import MediaSession from '#lib/components/player/MediaSession.svelte';
 	import NowPlayingPanel from '#lib/components/player/NowPlayingPanel.svelte';
 	import PlayerBar from '#lib/components/player/PlayerBar.svelte';
 	import SearchBar from '#lib/components/player/SearchBar.svelte';
@@ -20,11 +23,13 @@
 
 	interface Props {
 		guild: GuildSummary;
+		/** The signed-in user's id, so their own actions are not announced back to them. */
+		selfId: string | null;
 		/** The page: home, search results... */
 		children: Snippet;
 	}
 
-	let { guild, children }: Props = $props();
+	let { guild, selfId, children }: Props = $props();
 	const locale = getLocale();
 	const player = getPlayer();
 	const library = getLibrary();
@@ -46,6 +51,11 @@
 		return { snapshot, current };
 	});
 
+	const homeHref = $derived(resolve('/guilds/[guildId=snowflake]', { guildId: guild.id }));
+	const lyricsHref = $derived(resolve('/guilds/[guildId=snowflake]/lyrics', { guildId: guild.id }));
+	const lyricsOpen = $derived(page.url.pathname === lyricsHref);
+	const statsHref = $derived(resolve('/guilds/[guildId=snowflake]/stats', { guildId: guild.id }));
+
 	function act(action: PlayerAction): void {
 		void player.send(action);
 	}
@@ -66,6 +76,8 @@
 				{guild}
 				backHref={resolve('/')}
 				libraryHref={resolve('/guilds/[guildId=snowflake]/library', { guildId: guild.id })}
+				{statsHref}
+				statsOpen={page.url.pathname === statsHref}
 				connected={player.connected}
 				voice={player.snapshot === null ? null : { channelName: player.voiceChannelName }}
 				onhelp={help.open}
@@ -116,11 +128,20 @@
 
 <PlaylistPicker />
 
+<KeyboardShortcuts snapshot={player.snapshot} onaction={act} />
+<MediaSession snapshot={player.snapshot} onaction={act} />
+<LiveNotices {selfId} />
+
 <!-- Hidden while nothing is loaded: there is nothing to control. -->
 {#if loaded !== null}
 	<PlayerBar
 		{...loaded}
 		positionMs={player.positionMs}
+		sleepRemainingMs={player.sleepRemainingMs}
+		{lyricsOpen}
+		onlyrics={() => {
+			void goto(lyricsOpen ? homeHref : lyricsHref);
+		}}
 		onaction={act}
 		onqueue={() => {
 			queueOpen = true;

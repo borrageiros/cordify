@@ -37,36 +37,52 @@ The usual player controls: ▶️ play, ⏸️ pause, ⏭️ skip, ⏮️ previo
 On the web, the start page greets you, takes you straight to the server whose voice channel you are in, and shows what is playing in each of your servers. Each server has:
 
 - 🏡 **A home page** with recent plays and the month's most played songs in that server, from Discord or the web.
-- 🔍 **Search** with a results page. The play button starts a song when nothing is playing and queues it otherwise; you can also play it next. Playlist links can be played or queued whole.
-- 📚 **A library**: your ♥ liked songs and personal playlists, usable in every server, plus the server's shared playlists, which anyone in it can edit.
+- 🔍 **Search** with a results page. Click a song to queue it, or to start it when nothing is playing. Its options menu (⋯) can also force it to play now, play it next, add it to a playlist or your liked songs, or open its radio. Playlist links can be played or queued whole.
+- 📚 **A library**: your ♥ liked songs and personal playlists, usable in every server, plus the server's shared playlists, which anyone in it can edit. Any playlist can be copied: a server playlist to your own, or yours to the server. A new playlist can also be imported from a YouTube or Spotify playlist link.
+- 📊 **Server stats**, from the chart button in the server's header: plays, who played music, a rough listening time, plays over time, and who plays the most, the most played songs and artists, over the last 7 days, 30 days or year.
+- 📻 **Radios**, as in Spotify: from the radio button of any song, the radio of that song or of its artist, about 50 similar songs to play, queue or save as a playlist. When it ends, autoplay carries on if it is on.
 - 💡 **Recommendations** based on what was played recently in the server: YouTube mixes, or Spotify recommendations on nodes that support them.
 - 🎚️ **An equalizer** in the player bar: presets, or five bands (bass to treble) set by hand. It lasts until the bot leaves, like the volume.
+- ✨ **Sound effects** next to it: nightcore and vaporwave presets, or speed and pitch set by hand. The progress bar follows the speed. They last until the bot leaves, too.
+- 🎤 **Synced lyrics** from [LRCLIB](https://lrclib.net), from the player bar: the current line follows the song, and clicking a line jumps there. Songs without timed lyrics show the plain text.
+- 🌙 **A sleep timer** in the player bar: the bot leaves the voice channel after 15 to 90 minutes, or when the current song ends.
 - 🎲 **Autoplay**, switched per server from the player bar: when the queue ends, the bot keeps playing similar songs.
 - 📋 **The queue** beside the page (or in a drawer on small screens). Drag songs to reorder them, or play any of them right away.
+- 🔔 **Live notices**: a short message when someone else adds songs, from Discord or the web.
+- 📱 **Installable**: add it to your phone's home screen or install it from the browser, and it opens in its own window.
+- ⌨️ **Media keys and shortcuts**: the media keys, headphone buttons and the phone's lock screen control the bot and show its song. Space plays or pauses, and `/` or Ctrl+F jumps to the search.
 - ❔ **The Discord commands**, with their aliases and options, from the profile menu or the **?** in a server's header.
 
-From the profile menu you can also pick a **color theme**: black (the default), Discord, light, lilac or ocean. Your browser remembers it.
+From the profile menu you can open **your stats**: what you played on every server, with the same periods, your top songs, artists and servers. Only you can see them.
+
+There you can also pick a **color theme**: black (the default), Discord, light, lilac, ocean, amber, rose or paper. Your browser remembers it.
+
+📊 **An admin panel** at `/admin`, for the people listed in `ADMIN_USER_IDS`, from their profile menu: the servers the bot is in, where it is playing now, the most active servers and people, the most played songs, plays per day, the Lavalink nodes and the process's uptime and memory, over the last 7 days, 30 days or year. Everyone else gets a 404.
 
 ## 💬 Discord commands
 
-| Command              | Aliases              | Description                                                                      |
-| -------------------- | -------------------- | -------------------------------------------------------------------------------- |
-| `/play <query>`      | `/p`, `/reproducir`  | Play a song or add it to the queue. Accepts a search or a link (also playlists). |
-| `/skip`              | `/s`, `/saltar`      | Skip the current song.                                                           |
-| `/previous`          | `/prev`, `/anterior` | Restart the current song, or play the previous one if it just started.           |
-| `/pause`             | `/pausar`            | Pause the music.                                                                 |
-| `/resume`            | `/reanudar`          | Resume the music.                                                                |
-| `/stop`              | `/detener`           | Stop the music and clear the queue.                                              |
-| `/leave`             | `/dc`, `/salir`      | Disconnect the bot from the voice channel and clear the queue.                   |
-| `/seek <position>`   | `/ir-a`              | Jump to a time in the current song (`1:30` or `90`).                             |
-| `/volume <level>`    | `/vol`, `/volumen`   | Set the volume (0–100).                                                          |
-| `/eq <preset>`       | `/ecualizador`       | Pick an equalizer preset: flat, bass boost, pop, rock, electronic, classical...  |
-| `/loop <mode>`       | `/repetir`           | Repeat nothing, the current song or the whole queue.                             |
-| `/queue`             | `/q`, `/cola`        | Show the queue (only to you).                                                    |
-| `/shuffle`           | `/mezclar`           | Shuffle the queue.                                                               |
-| `/move <from> <to>`  | `/mover`             | Move a song to another position in the queue.                                    |
-| `/remove <position>` | `/rm`, `/quitar`     | Remove a song from the queue.                                                    |
-| `/clear`             | `/vaciar`            | Remove every upcoming song, keeping the current one.                             |
+| Command                 | Aliases              | Description                                                                      |
+| ----------------------- | -------------------- | -------------------------------------------------------------------------------- |
+| `/play <query>`         | `/p`, `/reproducir`  | Play a song or add it to the queue. Accepts a search or a link (also playlists). |
+| `/radio <kind> [query]` | `/emisora`           | Queue the radio of a song or an artist: of what is playing, or of a search.      |
+| `/skip`                 | `/s`, `/saltar`      | Skip the current song.                                                           |
+| `/previous`             | `/prev`, `/anterior` | Restart the current song, or play the previous one if it just started.           |
+| `/pause`                | `/pausar`            | Pause the music.                                                                 |
+| `/resume`               | `/reanudar`          | Resume the music.                                                                |
+| `/stop`                 | `/detener`           | Stop the music and clear the queue.                                              |
+| `/leave`                | `/dc`, `/salir`      | Disconnect the bot from the voice channel and clear the queue.                   |
+| `/sleep <when>`         | `/dormir`            | Leave the voice channel after a while (15–90 min) or when the song ends.         |
+| `/seek <position>`      | `/ir-a`              | Jump to a time in the current song (`1:30` or `90`).                             |
+| `/volume <level>`       | `/vol`, `/volumen`   | Set the volume (0–100).                                                          |
+| `/eq <preset>`          | `/ecualizador`       | Pick an equalizer preset: flat, bass boost, pop, rock, electronic, classical...  |
+| `/effect <preset>`      | `/fx`, `/efecto`     | Pick a sound effect: normal, nightcore or vaporwave.                             |
+| `/loop <mode>`          | `/repetir`           | Repeat nothing, the current song or the whole queue.                             |
+| `/queue`                | `/q`, `/cola`        | Show the queue (only to you).                                                    |
+| `/lyrics`               | `/letra`             | Show the lyrics of the current song (only to you).                               |
+| `/shuffle`              | `/mezclar`           | Shuffle the queue.                                                               |
+| `/move <from> <to>`     | `/mover`             | Move a song to another position in the queue.                                    |
+| `/remove <position>`    | `/rm`, `/quitar`     | Remove a song from the queue.                                                    |
+| `/clear`                | `/vaciar`            | Remove every upcoming song, keeping the current one.                             |
 
 Command names are English, with Spanish and short aliases. Queue positions are the ones `/queue` shows. When a song cannot be played, the bot says so in the channel of the server's last command.
 
@@ -77,6 +93,8 @@ Replies are embeds. A `/play` that starts the music replies with the server's **
 - the song with its link and cover, who asked for it, and what comes next;
 - buttons to ⏮️ go back, ⏯️ pause, ⏭️ skip, ⏹️ stop and 🔁 repeat;
 - a link to the server's page on the web, when `PUBLIC_URL` is set.
+
+Every other reply (notices, errors, queued songs, `/queue`, `/lyrics`) also has the button that opens the server's page on the web, when `PUBLIC_URL` is set.
 
 The panel is **a single message edited in place** as the music changes, so it never posts (or notifies) once per song. Using the buttons of an older panel makes that one the panel.
 
@@ -130,9 +148,10 @@ PUBLIC_URL=https://your-domain
 | `DISCORD_CLIENT_ID`     | ✅       | The application ID.                                                                               |
 | `DISCORD_CLIENT_SECRET` | ✅       | The OAuth2 client secret, for signing in on the web. Keep it secret.                              |
 | `ORIGIN`                | ✅       | The address people open the web at. Sign-in redirects to `<ORIGIN>/auth/callback`.                |
-| `PUBLIC_URL`            |          | Usually the same address. Lets the bot's panel link to the web and show the logo.                 |
+| `PUBLIC_URL`            |          | Usually the same address. Lets the bot link to the web, show the logo, and name itself to LRCLIB. |
 | `DATABASE_PATH`         |          | Where history, favorites and playlists are saved. Defaults to `data/cordify.db`; keep it.         |
 | `LOG_LEVEL`             |          | `debug`, `info` (default), `warn` or `error`.                                                     |
+| `ADMIN_USER_IDS`        |          | Comma-separated Discord user IDs that can open the admin panel (`/admin`). Empty by default.      |
 | `DISCORD_DEV_GUILD_ID`  |          | Only for registering commands: a server ID to register them there instantly, instead of globally. |
 
 ### 3. Run it
@@ -187,7 +206,8 @@ Public servers come and go, so a song may occasionally fail to play: the bot say
 ## 🔐 Privacy
 
 - Sign-in uses Discord OAuth2 with the `identify` and `guilds` scopes only: your name, avatar and server list, to show the servers you share with the bot.
-- Play history, favorites, playlists and server settings are saved in the SQLite file on your volume. Nothing is sent anywhere else.
+- Play history, favorites, playlists and server settings are saved in the SQLite file on your volume.
+- To find lyrics, the server sends the song's title, artist and length to [LRCLIB](https://lrclib.net), identifying itself with the app name and `PUBLIC_URL`. Nothing about who is listening is sent. Nothing else leaves the server, apart from the music sources themselves.
 
 ## 🧰 Built with
 

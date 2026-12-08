@@ -9,6 +9,7 @@ import type { AudioBackend } from './audio-backend.ts';
 import { NO_AUTOPLAY, type AutoplaySource } from './autoplay.ts';
 import { Playback } from './playback.ts';
 import * as queueOps from './queue.ts';
+import { SleepTimer } from './sleep-timer.ts';
 import { EMPTY_QUEUE, type AdvanceReason, type QueueState } from './queue.ts';
 import {
 	AUTOPLAY_REQUESTER,
@@ -20,7 +21,9 @@ import {
 	type Requester,
 	type Track
 } from '#lib/types/player.ts';
+import type { Effects } from '#lib/types/effects.ts';
 import type { Equalizer } from '#lib/types/equalizer.ts';
+import type { SleepChoice } from '#lib/types/sleep-timer.ts';
 import { createSerialRunner } from '#lib/utils/serial-runner.ts';
 
 /** Past this position, "previous" restarts the current track instead of going back. */
@@ -31,6 +34,12 @@ export type PlayerEvent =
 	/** A track began playing, including restarts of the same entry (track loop, previous). */
 	| { readonly kind: 'trackStarted'; readonly entry: QueueEntry }
 	| { readonly kind: 'trackFailed'; readonly entry: QueueEntry; readonly error: unknown }
+	/** Someone added tracks, from Discord or the web. Autoplay's additions are not reported. */
+	| {
+			readonly kind: 'tracksAdded';
+			readonly entries: readonly QueueEntry[];
+			readonly position: QueuePosition;
+	  }
 	| { readonly kind: 'destroyed'; readonly guildId: string };
 
 export type PlayerListener = (event: PlayerEvent) => void;
@@ -46,6 +55,8 @@ export interface GuildPlayerOptions {
 	readonly createEntryId?: () => string;
 	/** Off when left out. */
 	readonly autoplay?: AutoplaySource;
+	/** Called when the sleep timer goes off, to make the bot leave. */
+	readonly onSleep?: () => void;
 }
 
 export class GuildPlayer {
@@ -59,6 +70,7 @@ export class GuildPlayer {
 	readonly #autoplay: AutoplaySource;
 	readonly #serial = createSerialRunner();
 	readonly #listeners = new Set<PlayerListener>();
+	readonly #sleep: SleepTimer;
 	#queue: QueueState = EMPTY_QUEUE;
 	#destroyed = false;
 
@@ -70,6 +82,11 @@ export class GuildPlayer {
 		this.#random = options.random ?? Math.random;
 		this.#createEntryId = options.createEntryId ?? (() => crypto.randomUUID());
 		this.#autoplay = options.autoplay ?? NO_AUTOPLAY;
+		const onSleep = options.onSleep ?? ((): void => undefined);
+		this.#sleep = new SleepTimer(() => {
+			this.#log.info('sleep timer went off', { guildId: this.guildId });
+			onSleep();
+		});
 	}
 
 	/** Listens to player events. Returns a function that stops listening. */
@@ -91,6 +108,8 @@ export class GuildPlayer {
 			loop: this.#queue.loop,
 			volume: this.#playback.volume,
 			equalizer: this.#playback.equalizer,
+			effects: this.#playback.effects,
+			sleep: this.#sleep.state(),
 			autoplay: this.#autoplay.isEnabled(this.guildId)
 		};
 	}
@@ -107,6 +126,7 @@ export class GuildPlayer {
 		return this.#run(async () => {
 			const entries = tracks.map((track) => ({ entryId: this.#createEntryId(), track, requester }));
 			this.#queue = queueOps.enqueue(this.#queue, entries, { next: position !== 'last' });
+			this.#emit({ kind: 'tracksAdded', entries, position });
 			if (this.#queue.current === null || position === 'now') await this.#advanceAndPlay('skipped');
 			return entries;
 		});
@@ -170,6 +190,22 @@ export class GuildPlayer {
 		return this.#run(() => this.#playback.setEqualizer(equalizer));
 	}
 
+	setEffects(effects: Effects): Promise<void> {
+		return this.#run(() => this.#playback.setEffects(effects));
+	}
+
+	/**
+	 * Sets the sleep timer: a length, the end of the current track, or off.
+	 * @throws {AppError} `NOTHING_PLAYING` for the end of the track when there is none.
+	 */
+	setSleepTimer(choice: SleepChoice): Promise<void> {
+		return this.#run(() => {
+			if (choice === 'endOfTrack') this.#requireCurrent();
+			this.#sleep.set(choice);
+			return Promise.resolve();
+		});
+	}
+
 	setLoop(loop: LoopMode): Promise<void> {
 		return this.#update((queue) => queueOps.setLoop(queue, loop));
 	}
@@ -218,6 +254,8 @@ export class GuildPlayer {
 	handleTrackEnd(playId: number, reason: TrackEndReason, error?: unknown): Promise<void> {
 		return this.#run(async () => {
 			if (!this.#playback.isCurrent(playId)) return;
+			// The bot is about to leave, so the next track would only start and be cut.
+			if (reason === 'finished' && this.#sleep.trackEnded()) return;
 			const entry = this.#queue.current;
 			if (reason === 'failed' && entry !== null) this.#reportFailure(entry, error);
 			await this.#advanceAndPlay(reason === 'failed' ? 'skipped' : 'finished');
@@ -236,6 +274,7 @@ export class GuildPlayer {
 		return this.#serial.run(async () => {
 			if (this.#destroyed) return;
 			this.#destroyed = true;
+			this.#sleep.clear();
 			try {
 				await this.#playback.destroy();
 			} finally {

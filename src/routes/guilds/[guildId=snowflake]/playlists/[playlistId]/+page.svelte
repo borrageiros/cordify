@@ -7,8 +7,10 @@
 	import { getPlayer } from '#lib/components/player/player-connection.svelte.ts';
 	import TrackListView from '#lib/components/track/TrackListView.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
+	import MenuItem from '#lib/components/ui/MenuItem.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { CatalogTrack } from '#lib/types/catalog.ts';
+	import { createdPlaylistSchema } from '#lib/types/library.ts';
 	import type { QueuePosition } from '#lib/types/player.ts';
 	import type { PageProps } from './$types';
 
@@ -18,8 +20,25 @@
 	const library = getLibrary();
 	const playlistId = $derived(data.playlist.id);
 
+	/** A copy goes to the other side: a server playlist to the user's own, and back. */
+	const copyScope = $derived(data.playlist.scope === 'guild' ? 'user' : 'guild');
+
 	function play(trackIds: string[], position: QueuePosition): void {
 		void player.send({ type: 'enqueue', trackIds, position });
+	}
+
+	/** Copies the playlist and opens the copy, which shows that it worked. */
+	async function copy(): Promise<void> {
+		const created = createdPlaylistSchema.safeParse(
+			await library.send({ type: 'copyPlaylist', playlistId, scope: copyScope })
+		);
+		if (!created.success) return;
+		await goto(
+			resolve('/guilds/[guildId=snowflake]/playlists/[playlistId]', {
+				guildId: data.guild.id,
+				playlistId: created.data.playlistId
+			})
+		);
 	}
 </script>
 
@@ -36,6 +55,11 @@
 	onplay={play}
 >
 	{#snippet headerActions()}
+		<IconButton
+			icon="copy"
+			label={locale.t(copyScope === 'user' ? 'web.library.copyToMine' : 'web.library.copyToServer')}
+			onclick={() => void copy()}
+		/>
 		<PlaylistSettings
 			name={data.playlist.name}
 			onrename={async (name: string) =>
@@ -46,12 +70,13 @@
 			}}
 		/>
 	{/snippet}
-	{#snippet rowActions(item: CatalogTrack)}
-		<IconButton
+	{#snippet rowOptions(item: CatalogTrack, close: () => void)}
+		<MenuItem
 			icon="trash"
-			size="sm"
-			label={locale.t('web.library.removeFromPlaylist', { title: item.track.title })}
+			danger
+			label={locale.t('web.track.options.removeFromPlaylist')}
 			onclick={() => {
+				close();
 				void library.send({
 					type: 'removeFromPlaylist',
 					playlistId,

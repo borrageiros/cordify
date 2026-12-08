@@ -1,8 +1,10 @@
 import type { Player } from 'lavalink-client';
 import { AppError } from '../errors.ts';
 import type { AudioBackend } from '../player/audio-backend.ts';
+import { requiredFilters, toLavalinkFilters } from './effect-filters.ts';
 import { toLavalinkBands } from './equalizer-bands.ts';
 import { toLavalinkTrack } from './track-mapping.ts';
+import type { Effects } from '#lib/types/effects.ts';
 import type { Equalizer } from '#lib/types/equalizer.ts';
 import type { Track } from '#lib/types/player.ts';
 
@@ -42,13 +44,29 @@ export class LavalinkBackend implements AudioBackend {
 
 	/** Lavalink keeps the filter on the player across tracks, and the library moves it with it. */
 	async setEqualizer(equalizer: Equalizer): Promise<void> {
-		// Public nodes can turn filters off. A node whose info is not known yet gets the benefit
-		// of the doubt.
-		const filters = this.player.node.info?.filters;
-		if (filters !== undefined && !filters.includes(EQUALIZER_FILTER)) {
+		if (!this.#nodeHas([EQUALIZER_FILTER])) {
 			throw new AppError('EQUALIZER_UNAVAILABLE', 'the node has the equalizer turned off');
 		}
 		await this.player.filterManager.setEQ(toLavalinkBands(equalizer));
+	}
+
+	/** Sets both filters, then sends them in one update; the equalizer goes along unchanged. */
+	async setEffects(effects: Effects): Promise<void> {
+		if (!this.#nodeHas(requiredFilters(effects))) {
+			throw new AppError('EFFECTS_UNAVAILABLE', 'the node has an effect filter turned off');
+		}
+		const manager = this.player.filterManager;
+		manager.data = { ...manager.data, ...toLavalinkFilters(effects) };
+		await manager.applyPlayerFilters();
+	}
+
+	/**
+	 * Whether the node has every filter in `names` enabled. Public nodes can turn filters off;
+	 * a node whose info is not known yet gets the benefit of the doubt.
+	 */
+	#nodeHas(names: readonly string[]): boolean {
+		const filters = this.player.node.info?.filters;
+		return filters === undefined || names.every((name) => filters.includes(name));
 	}
 
 	/** Destroys the Lavalink player, which also makes the bot leave the voice channel. */

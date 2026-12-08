@@ -32,7 +32,7 @@
 - Each guild has at most one panel (`bot/panel/now-playing-panels.ts`): a message with the current track and control buttons. It is created by a `/play` that starts playback (the reply itself), and edited in place on every change the panel shows, at most once per `PANEL_EDIT_DELAY_MS`. Never post a message per track: edits do not notify anyone.
 - It is read by the whole channel, so it uses the guild's preferred language (`guildTranslator`). It is deleted once nothing is loaded (the queue ran out, `/stop`) and when the player is destroyed; a paused track keeps it.
 - Buttons carry `panel:<control>` custom ids and go through the same access check and `GuildPlayer` methods as the commands. Pressing a button on an older panel makes that message the panel, and the previous one is deleted.
-- The web link button needs `PUBLIC_URL`; without it the panel has no link.
+- Every message of the bot carries the web link button (`webLinkRows`, `bot/panel/web-link.ts`; `webLink` in the command context): the panel, also once the player is gone, notices, errors, queued tracks, `/queue`, `/lyrics` (to the lyrics page) and failure announcements. It needs `PUBLIC_URL`; without it there is no link.
 
 ## Announcements
 

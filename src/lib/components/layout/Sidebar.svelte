@@ -9,11 +9,13 @@
 
 	interface Props {
 		user: SessionUser;
+		/** Shows the admin panel in the profile menu. */
+		isAdmin: boolean;
 		guilds: readonly GuildSummary[];
 		activeGuildId: string | undefined;
 	}
 
-	let { user, guilds, activeGuildId }: Props = $props();
+	let { user, isAdmin, guilds, activeGuildId }: Props = $props();
 	const library = getLibrary();
 </script>
 
@@ -29,6 +31,6 @@
 	</div>
 	<!-- As tall as the player bar, so both top borders read as one line. -->
 	<div class="-mx-3 flex h-dock shrink-0 items-center border-t border-border px-3">
-		<UserMenu {user} placement="up" />
+		<UserMenu {user} {isAdmin} placement="up" />
 	</div>
 </aside>

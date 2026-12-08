@@ -18,6 +18,15 @@ describe('FavoritesRepository', () => {
 		expect(favorites.keys('u').toSorted()).toEqual([trackKey(track('a')), trackKey(track('b'))]);
 	});
 
+	it('counts the favorites of every user together', () => {
+		const { favorites } = testLibrary();
+		favorites.add('u', track('a'), 1);
+		favorites.add('other', track('a'), 1);
+		favorites.add('other', track('b'), 2);
+
+		expect(favorites.countAll()).toBe(3);
+	});
+
 	it('removes favorites and keeps users apart', () => {
 		const { favorites } = testLibrary();
 		favorites.add('u', track('a'), 1);

@@ -4,7 +4,7 @@
  */
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import type { Translate } from '../embeds/embed-style.ts';
-import { APP_NAME } from '#lib/brand.ts';
+import { webLinkRows } from './web-link.ts';
 import type { PlayerSnapshot } from '#lib/types/player.ts';
 
 export const PANEL_CONTROLS = ['previous', 'toggle', 'skip', 'stop', 'loop'] as const;
@@ -32,7 +32,7 @@ function controlButton(control: PanelControl, emoji: string): ButtonBuilder {
 
 /**
  * The rows of buttons for the panel. Controls only while a track is loaded; the web link
- * whenever there is one, until the player is gone (`snapshot` is `null`).
+ * always, like every message of the bot, also once the player is gone (`snapshot` is `null`).
  * @param webUrl the guild's page, or `null` when the app has no public URL.
  */
 export function panelComponents(
@@ -40,7 +40,7 @@ export function panelComponents(
 	webUrl: string | null,
 	t: Translate
 ): ActionRowBuilder<ButtonBuilder>[] {
-	if (snapshot === null) return [];
+	if (snapshot === null) return webLinkRows(webUrl, t);
 	const rows: ActionRowBuilder<ButtonBuilder>[] = [];
 
 	if (snapshot.current !== null) {
@@ -60,15 +60,5 @@ export function panelComponents(
 			)
 		);
 	}
-	if (webUrl !== null) {
-		rows.push(
-			new ActionRowBuilder<ButtonBuilder>().addComponents(
-				new ButtonBuilder()
-					.setStyle(ButtonStyle.Link)
-					.setURL(webUrl)
-					.setLabel(t('bot.openWeb', { app: APP_NAME }))
-			)
-		);
-	}
-	return rows;
+	return [...rows, ...webLinkRows(webUrl, t)];
 }

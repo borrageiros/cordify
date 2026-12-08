@@ -6,6 +6,7 @@
 	import { page } from '$app/state';
 	import { HelpState, setHelp } from '#lib/components/help/help-state.svelte.ts';
 	import AppShell from '#lib/components/layout/AppShell.svelte';
+	import ThemeColor from '#lib/components/layout/ThemeColor.svelte';
 	import { LibraryState, setLibrary } from '#lib/components/library/library-state.svelte.ts';
 	import { LocaleState, setLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import { setTheme, ThemeState } from '#lib/theme/theme-state.svelte.ts';
@@ -31,9 +32,17 @@
 	<link rel="icon" type="image/svg+xml" href={asset('logo.svg')} />
 	<link rel="icon" type="image/png" sizes="256x256" href={asset('logo.png')} />
 	<link rel="apple-touch-icon" href={asset('logo.png')} />
+	<link rel="manifest" href={asset('manifest.webmanifest')} />
 	<title>{APP_NAME}</title>
 </svelte:head>
 
-<AppShell user={data.user} guilds={data.guilds} activeGuildId={page.params.guildId}>
+<ThemeColor />
+
+<AppShell
+	user={data.user}
+	isAdmin={data.isAdmin}
+	guilds={data.guilds}
+	activeGuildId={page.params.guildId}
+>
 	{@render children()}
 </AppShell>

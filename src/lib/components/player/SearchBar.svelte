@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { ResolvedPathname } from '$app/types';
+	import { SEARCH_INPUT_ID } from './search-input.ts';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import { MAX_QUERY_LENGTH, SEARCH_QUERY_PARAM } from '#lib/types/player-actions.ts';
@@ -24,6 +25,7 @@
 >
 	<span class="text-text-muted"><Icon name="search" /></span>
 	<input
+		id={SEARCH_INPUT_ID}
 		type="search"
 		name={SEARCH_QUERY_PARAM}
 		value={query}

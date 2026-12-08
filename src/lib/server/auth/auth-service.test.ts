@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createLogger } from '../logger.ts';
 import { AuthService, GUILDS_TTL_MS } from './auth-service.ts';
-import { SessionStore } from './session-store.ts';
+import { SESSION_TTL_MS, SessionStore } from './session-store.ts';
 
 const silentLogger = createLogger('error', () => undefined);
 
@@ -72,6 +72,16 @@ describe('AuthService', () => {
 		fail = true;
 		vi.advanceTimersByTime(GUILDS_TTL_MS);
 		expect([...(await auth.guildIds(session))]).toEqual(['g1']);
+	});
+
+	it('counts the sessions that have not expired', async () => {
+		const auth = createAuth(() => []);
+		await auth.completeLogin('code', 'uri');
+		await auth.completeLogin('code', 'uri');
+		expect(auth.activeSessions()).toBe(2);
+
+		vi.advanceTimersByTime(SESSION_TTL_MS);
+		expect(auth.activeSessions()).toBe(0);
 	});
 
 	it('ends the session on logout', async () => {

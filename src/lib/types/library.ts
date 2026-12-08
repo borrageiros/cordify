@@ -30,6 +30,13 @@ export type TrackRef = z.infer<typeof trackRefSchema>;
 
 const playlistNameSchema = z.string().trim().min(1).max(MAX_PLAYLIST_NAME_LENGTH);
 
+/** Longest playlist link accepted; real ones are far shorter. */
+export const MAX_PLAYLIST_URL_LENGTH = 500;
+const playlistUrlSchema = z
+	.url({ protocol: /^https?$/ })
+	.trim()
+	.max(MAX_PLAYLIST_URL_LENGTH);
+
 export const libraryActionSchema = z.discriminatedUnion('type', [
 	z.object({ type: z.literal('like'), track: trackRefSchema }),
 	z.object({ type: z.literal('unlike'), track: trackRefSchema }),
@@ -47,11 +54,27 @@ export const libraryActionSchema = z.discriminatedUnion('type', [
 		playlistId: idSchema,
 		tracks: z.array(trackRefSchema).min(1).max(MAX_PLAYLIST_TRACKS)
 	}),
-	z.object({ type: z.literal('removeFromPlaylist'), playlistId: idSchema, track: trackRefSchema })
+	z.object({ type: z.literal('removeFromPlaylist'), playlistId: idSchema, track: trackRefSchema }),
+	/** A new playlist from a YouTube or Spotify playlist link, with its name and songs. */
+	z.object({
+		type: z.literal('importPlaylist'),
+		url: playlistUrlSchema,
+		scope: playlistScopeSchema
+	}),
+	/** A new playlist with the same name and songs, personal or the server's. */
+	z.object({ type: z.literal('copyPlaylist'), playlistId: idSchema, scope: playlistScopeSchema })
 ]);
 export type LibraryAction = z.infer<typeof libraryActionSchema>;
 
-/** Body of a successful `createPlaylist`. */
+/** The actions that only change the library; importing also searches music, so it is apart. */
+export type LocalLibraryAction = Exclude<LibraryAction, { type: 'importPlaylist' }>;
+
+/** How a new playlist starts: empty with a name, or imported from a playlist link. */
+export type PlaylistSource =
+	| { readonly kind: 'empty'; readonly name: string }
+	| { readonly kind: 'link'; readonly url: string };
+
+/** Body of a successful `createPlaylist`, `importPlaylist` or `copyPlaylist`. */
 export const createdPlaylistSchema = z.object({ playlistId: z.string() });
 
 export interface PlaylistSummary {

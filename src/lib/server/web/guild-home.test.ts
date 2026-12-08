@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { TrackCatalog } from '../catalog/track-catalog.ts';
 import { testDatabase } from '../db/test-helpers.ts';
 import { HistoryRepository } from '../history/history-repository.ts';
+import { PlayStats } from '../history/play-stats.ts';
 import { createLogger } from '../logger.ts';
 import { entry } from '../player/test-helpers.ts';
 import { guildHome, MOST_PLAYED_WINDOW_MS } from './guild-home.ts';
@@ -19,7 +20,7 @@ describe('guildHome', () => {
 		history.record('g', entry('b'), now - 1);
 		history.record('g', entry('a'), now);
 
-		const home = guildHome(history, catalog, 'g', now);
+		const home = guildHome(history, new PlayStats(db, silentLogger), catalog, 'g', now);
 
 		expect(home.recent.map((item) => item.track.title)).toEqual(['a', 'b', 'old']);
 		expect(home.mostPlayed.map((item) => item.track.title)).toEqual(['a', 'b']);

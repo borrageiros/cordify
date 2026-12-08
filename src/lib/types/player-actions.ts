@@ -1,6 +1,8 @@
 /** Player actions the web can send. Validated on the server with the same schema. */
 import { z } from 'zod';
+import { effectsSchema } from './effects.ts';
 import { equalizerSchema } from './equalizer.ts';
+import { sleepChoiceSchema } from './sleep-timer.ts';
 import { MAX_QUEUE_SIZE, MAX_VOLUME, loopModeSchema, queuePositionSchema } from './player.ts';
 
 /** Longest catalog id accepted; real ones are UUIDs. */
@@ -27,6 +29,8 @@ export const playerActionSchema = z.discriminatedUnion('type', [
 	z.object({ type: z.literal('seek'), positionMs: z.number().int().nonnegative() }),
 	z.object({ type: z.literal('volume'), volume: z.number().int().min(0).max(MAX_VOLUME) }),
 	z.object({ type: z.literal('equalizer'), equalizer: equalizerSchema }),
+	z.object({ type: z.literal('effects'), effects: effectsSchema }),
+	z.object({ type: z.literal('sleep'), choice: sleepChoiceSchema }),
 	z.object({ type: z.literal('loop'), mode: loopModeSchema }),
 	z.object({ type: z.literal('autoplay'), enabled: z.boolean() }),
 	z.object({ type: z.literal('shuffle') }),

@@ -4,6 +4,7 @@ import type { TrackCatalog } from './catalog/track-catalog.ts';
 import type { TrackStore } from './db/track-store.ts';
 import type { HistoryRecorder } from './history/history-recorder.ts';
 import type { HistoryRepository } from './history/history-repository.ts';
+import type { PlayStats } from './history/play-stats.ts';
 import type { DatabaseSync } from 'node:sqlite';
 import type { NodeDirectory } from './lavalink/node-directory.ts';
 import type { FavoritesRepository } from './library/favorites-repository.ts';
@@ -12,6 +13,7 @@ import type { Lifecycle } from './lifecycle.ts';
 import type { GuildSettingsRepository } from './settings/guild-settings-repository.ts';
 import type { PlayerRegistry } from './player/player-registry.ts';
 import type { GuildEventHub } from './realtime/guild-event-hub.ts';
+import type { LyricsService } from './lyrics/lyrics-service.ts';
 
 /** Every process-wide singleton, by key. Add an entry here for each new one. */
 interface Singletons {
@@ -24,11 +26,13 @@ interface Singletons {
 	database: DatabaseSync;
 	trackStore: TrackStore;
 	history: HistoryRepository;
+	playStats: PlayStats;
 	historyRecorder: HistoryRecorder;
 	trackCatalog: TrackCatalog;
 	favorites: FavoritesRepository;
 	playlists: PlaylistRepository;
 	guildSettings: GuildSettingsRepository;
+	lyrics: LyricsService;
 	/** The app startup, so it runs once even if the init hook runs again. */
 	startup: Promise<void>;
 }

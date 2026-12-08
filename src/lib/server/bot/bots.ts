@@ -2,6 +2,7 @@ import { DISCORD_CLIENT_ID, DISCORD_TOKEN, PUBLIC_URL } from '$app/env/private';
 import { getHistory } from '../history/history.ts';
 import { getNodeDirectory } from '../lavalink/nodes.ts';
 import { logger } from '../logger.ts';
+import { getLyrics } from '../lyrics/lyrics.ts';
 import { getPlayerRegistry } from '../player/players.ts';
 import { getGuildSettings } from '../settings/settings.ts';
 import { singleton } from '../singleton.ts';
@@ -18,6 +19,7 @@ export function getBot(): Bot {
 			history: getHistory(),
 			settings: getGuildSettings(),
 			publicUrl: PUBLIC_URL,
+			lyrics: getLyrics(),
 			logger
 		})
 	);

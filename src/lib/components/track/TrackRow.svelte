@@ -15,13 +15,27 @@
 		leading?: Snippet;
 		/** Buttons at the end, shown on hover or focus on larger screens. */
 		actions?: Snippet;
+		/** Makes the whole row a button, such as "add to the queue", named by `selectLabel`. */
+		onselect?: () => void;
+		selectLabel?: string;
 	}
 
-	let { track, number, detail, leading, actions }: Props = $props();
+	let { track, number, detail, leading, actions, onselect, selectLabel }: Props = $props();
 	const locale = getLocale();
 </script>
 
-<div class="group flex items-center gap-3 rounded-card px-3 py-2 hover:bg-surface-hover">
+<!-- A clickable row is a button stretched under its content; the actions sit above it, so no
+     button is nested in another. -->
+<div class="group relative flex items-center gap-3 rounded-card px-3 py-2 hover:bg-surface-hover">
+	{#if onselect !== undefined}
+		<button
+			type="button"
+			class="absolute inset-0 cursor-pointer rounded-card focus-visible:outline-2 focus-visible:outline-accent"
+			aria-label={selectLabel}
+			title={selectLabel}
+			onclick={onselect}
+		></button>
+	{/if}
 	{@render leading?.()}
 	{#if number !== undefined}
 		<span class="w-6 text-right text-sm text-text-muted tabular-nums">{number}</span>
@@ -35,7 +49,7 @@
 	</span>
 	{#if actions !== undefined}
 		<div
-			class="flex opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+			class="relative flex opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
 		>
 			{@render actions()}
 		</div>

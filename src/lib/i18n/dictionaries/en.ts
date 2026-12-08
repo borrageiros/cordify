@@ -23,12 +23,20 @@ export const en = {
 		PLAYLIST_FULL: 'A playlist can hold up to {max} songs.',
 		PLAYLIST_LIMIT: 'You can have up to {max} playlists here.',
 		FAVORITES_FULL: 'You can have up to {max} favorite songs.',
-		EQUALIZER_UNAVAILABLE: 'The music server in use has the equalizer turned off.'
+		EQUALIZER_UNAVAILABLE: 'The music server in use has the equalizer turned off.',
+		EFFECTS_UNAVAILABLE: 'The music server in use has that effect turned off.',
+		NOT_A_PLAYLIST: 'That link is not a playlist. Paste the link of a YouTube or Spotify playlist.',
+		LYRICS_UNAVAILABLE: 'Could not get the lyrics right now. Try again in a moment.'
 	},
 	commands: {
 		play: {
 			description: 'Play a song or add it to the queue',
 			query: { description: 'Song name or link' }
+		},
+		radio: {
+			description: 'Queue the radio of a song or an artist',
+			kind: { description: 'Radio of the song or of its artist' },
+			query: { description: 'Song or artist; leave empty for what is playing' }
 		},
 		skip: { description: 'Skip the current song' },
 		stop: { description: 'Stop the music and clear the queue' },
@@ -49,11 +57,20 @@ export const en = {
 			description: 'Change the equalizer',
 			preset: { description: 'Sound to use' }
 		},
+		effect: {
+			description: 'Apply a sound effect: nightcore or vaporwave',
+			preset: { description: 'Effect to use' }
+		},
+		sleep: {
+			description: 'Make the bot leave the voice channel after a while',
+			when: { description: 'When to leave' }
+		},
 		loop: {
 			description: 'Repeat the current song or the whole queue',
 			mode: { description: 'What to repeat' },
 			modes: { off: 'Nothing', track: 'Current song', queue: 'Whole queue' }
 		},
+		lyrics: { description: 'Show the lyrics of the current song (only to you)' },
 		shuffle: { description: 'Shuffle the queue' },
 		move: {
 			description: 'Move a song to another place in the queue',
@@ -86,7 +103,63 @@ export const en = {
 			treble: 'Treble'
 		}
 	},
+	/** Shared by the bot (the `/effect` choices, the panel) and the web. */
+	effects: {
+		presets: {
+			normal: 'Normal',
+			nightcore: 'Nightcore',
+			vaporwave: 'Vaporwave'
+		},
+		custom: 'Custom',
+		speed: 'Speed',
+		pitch: 'Pitch',
+		factor: '{value}×'
+	},
+	/** Shared by the bot (the `/sleep` choices) and the web. */
+	radio: {
+		name: '{name} Radio',
+		kinds: { track: 'Song', artist: 'Artist' }
+	},
+	sleep: {
+		choices: {
+			min15: '15 minutes',
+			min30: '30 minutes',
+			min45: '45 minutes',
+			min60: '1 hour',
+			min90: '1 hour 30 minutes',
+			endOfTrack: 'End of this song',
+			off: 'Off'
+		}
+	},
 	web: {
+		notices: {
+			added: {
+				now: '{name} put on {title}',
+				next: '{name} queued {title} to play next',
+				last: '{name} added {title} to the queue'
+			},
+			addedMany: '{name} added {count} songs to the queue'
+		},
+		radio: {
+			menu: 'Radio',
+			track: 'Go to song radio',
+			artist: 'Go to {name} radio',
+			title: 'Radio',
+			kinds: { track: 'Song radio', artist: 'Artist radio' },
+			loading: 'Tuning in…',
+			empty: 'No similar songs were found right now. Try again in a moment.',
+			saveToMine: 'Save to your playlists',
+			saveToServer: 'Save to the server playlists'
+		},
+		lyrics: {
+			title: 'Lyrics',
+			loading: 'Looking for the lyrics…',
+			notFound: 'There are no lyrics for this song.',
+			instrumental: 'This song is instrumental.',
+			nothingPlaying: 'Nothing is playing. The lyrics of the next song will show here.',
+			notSynced: 'These lyrics are not synced to the song.',
+			source: 'Lyrics from LRCLIB'
+		},
 		login: {
 			button: 'Sign in with Discord'
 		},
@@ -125,9 +198,89 @@ export const en = {
 			discord: 'Discord',
 			light: 'Light',
 			lilac: 'Lilac',
-			ocean: 'Ocean'
+			ocean: 'Ocean',
+			amber: 'Amber',
+			rose: 'Rose',
+			sepia: 'Paper'
 		},
 		accountMenu: 'Account, language and theme',
+		admin: {
+			title: 'Admin panel',
+			generatedAt: 'Data from {time}',
+			refresh: 'Refresh',
+			overview: {
+				guilds: 'Servers',
+				members: 'Members',
+				playingGuilds: 'Playing now',
+				listeners: 'Listening now',
+				plays: 'Plays',
+				users: 'People who played',
+				activeGuilds: 'Servers with plays',
+				nodes: 'Lavalink nodes',
+				sessions: 'Web sessions',
+				uptime: 'Uptime',
+				memory: 'Memory',
+				favorites: 'Liked songs',
+				playlists: 'Playlists'
+			},
+			uptime: '{days} d {hours} h {minutes} min',
+			megabytes: '{value} MB',
+			players: 'Playing now',
+			noPlayers: 'The bot is not in any voice channel right now.',
+			guilds: 'All servers',
+			topGuilds: 'Most active servers',
+			topUsers: 'Most active people',
+			topTracks: 'Most played songs',
+			nodes: 'Connected nodes',
+			noNodes: 'No Lavalink node is connected.',
+			columns: {
+				channel: 'Channel',
+				listeners: 'Listeners',
+				queue: 'In queue',
+				members: 'Members',
+				joined: 'Bot joined',
+				node: 'Node',
+				players: 'Players',
+				cpu: 'CPU',
+				uptime: 'Uptime'
+			},
+			paused: 'Paused',
+			idle: 'Nothing loaded',
+			percent: '{value}%'
+		},
+		stats: {
+			periods: { week: 'Last 7 days', month: 'Last 30 days', year: 'Last year' },
+			period: 'Period',
+			activity: 'Plays per {unit}',
+			units: { day: 'day', month: 'month' },
+			activityTable: 'Show as a table',
+			noData: 'Nothing played in this period.',
+			leftGuild: 'Server the bot left',
+			listened: '{hours} h {minutes} min',
+			approximate: 'Approximate: a skipped song counts whole.',
+			tiles: {
+				plays: 'Plays',
+				listeners: 'People who played',
+				listened: 'Listening time',
+				guilds: 'Servers'
+			},
+			topPeople: 'Who plays the most',
+			topTracks: 'Most played songs',
+			topArtists: 'Most played artists',
+			topGuilds: 'Where you play the most',
+			columns: {
+				rank: '#',
+				user: 'User',
+				id: 'Id',
+				server: 'Server',
+				track: 'Song',
+				artist: 'Artist',
+				plays: 'Plays',
+				date: 'Date'
+			},
+			guild: { title: 'Server stats', heading: 'Stats for {name}' },
+			mine: { title: 'Your stats', privacy: 'Only you can see this page.' }
+		},
 		help: {
 			title: 'Discord commands',
 			close: 'Close the commands',
@@ -168,6 +321,11 @@ export const en = {
 			seek: 'Track position',
 			volume: 'Volume',
 			equalizer: 'Equalizer',
+			effects: 'Effects',
+			lyrics: 'Lyrics',
+			sleep: 'Sleep timer',
+			sleepIn: 'The bot leaves in {time}',
+			sleepAtEnd: 'The bot leaves when this song ends',
 			queueToggle: 'Queue',
 			autoplay: 'Autoplay: keep playing similar songs when the queue ends',
 			autoplayRequester: 'Autoplay',
@@ -201,20 +359,35 @@ export const en = {
 			noPlaylists: 'No playlists yet.',
 			like: 'Save {title} to liked songs',
 			unlike: 'Remove {title} from liked songs',
-			addToPlaylist: 'Add {title} to a playlist',
 			pickPlaylist: 'Add to playlist',
 			rename: 'Rename playlist',
 			save: 'Save',
 			cancel: 'Cancel',
 			delete: 'Delete playlist',
 			confirmDelete: 'Delete for good?',
-			removeFromPlaylist: 'Remove {title} from this playlist',
+			source: 'How to start the playlist',
+			sources: { empty: 'Empty', link: 'From a link' },
+			link: 'Playlist link',
+			linkPlaceholder: 'https://www.youtube.com/playlist?list=…',
+			linkHint: 'A YouTube or Spotify playlist. Up to 500 songs are imported.',
+			creating: 'Creating…',
+			copyToMine: 'Save a copy to my playlists',
+			copyToServer: 'Share a copy with this server',
 			emptyPlaylist: 'This playlist is empty. Add songs from search or from the home page.',
 			emptyFavorites: 'Songs you like will appear here.'
 		},
 		track: {
+			options: {
+				label: 'Options for {title}',
+				forcePlay: 'Force play',
+				playNext: 'Play next',
+				addToQueue: 'Add to queue',
+				addToPlaylist: 'Add to playlist',
+				like: 'Save to liked songs',
+				unlike: 'Remove from liked songs',
+				removeFromPlaylist: 'Remove from this playlist'
+			},
 			playNow: 'Play {title}',
-			playNext: 'Play {title} next',
 			addToQueue: 'Add {title} to the queue',
 			playAll: 'Play all',
 			addAll: 'Add all to the queue'
@@ -238,6 +411,13 @@ export const en = {
 		seeked: '⏩ Jumped to {position}.',
 		volumeSet: '🔊 Volume set to {volume}%.',
 		equalizerSet: '🎚️ Equalizer: {preset}.',
+		effectSet: '✨ Effect: {preset}.',
+		lyricsTruncated: 'The rest of the lyrics is on the web: open the title.',
+		sleepSet: {
+			duration: "😴 I'll leave the voice channel in {minutes} minutes.",
+			endOfTrack: "😴 I'll leave the voice channel when this song ends.",
+			off: '⏰ Sleep timer turned off.'
+		},
 		loop: {
 			off: '➡️ Repeat is off.',
 			track: '🔂 Repeating the current song.',
@@ -276,7 +456,9 @@ export const en = {
 				queue: 'Repeating the queue'
 			},
 			autoplayOn: 'Autoplay on',
-			equalizer: 'EQ {preset}'
+			sleepOn: 'Sleep timer on',
+			equalizer: 'EQ {preset}',
+			effect: 'FX {preset}'
 		},
 		queue: {
 			title: 'Queue',

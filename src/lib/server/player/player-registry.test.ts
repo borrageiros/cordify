@@ -16,6 +16,16 @@ describe('PlayerRegistry', () => {
 		expect(() => registry.create(options('a'))).toThrow();
 	});
 
+	it('lists every player there is', async () => {
+		const registry = new PlayerRegistry(silentLogger);
+		const a = registry.create(options('a'));
+		const b = registry.create(options('b'));
+		await registry.destroy('a');
+
+		expect(registry.all()).toEqual([b]);
+		expect(registry.all()).not.toContain(a);
+	});
+
 	it('destroys a player and forgets it, so a new one starts empty', async () => {
 		const registry = new PlayerRegistry(silentLogger);
 		const first = options('a');

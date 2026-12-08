@@ -46,8 +46,25 @@ export const ICONS = {
 	},
 	/** Six dots, drawn as zero-length strokes with round caps. */
 	grip: { d: 'M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01', filled: false },
+	/** Three dots in a row, for a menu of more options. */
+	more: { d: 'M5 12h.01M12 12h.01M19 12h.01', filled: false },
 	check: { d: 'M5 12l5 5L20 7', filled: false },
 	logout: { d: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9', filled: false },
+	stats: { d: 'M4 20V11M10 20V4M16 20v-6M21 20H3', filled: false },
+	radio: {
+		d: 'M12 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zM16.24 7.76a6 6 0 0 1 0 8.48M7.76 16.24a6 6 0 0 1 0-8.48M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14',
+		filled: false
+	},
+	shield: { d: 'M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6l8-3z', filled: false },
+	microphone: {
+		d: 'M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zM19 10v2a7 7 0 0 1-14 0v-2M12 19v3',
+		filled: false
+	},
+	moon: { d: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', filled: false },
+	effects: {
+		d: 'M10 3l1.8 4.7L16.5 9.5l-4.7 1.8L10 16l-1.8-4.7L3.5 9.5l4.7-1.8zM18 14l.9 2.1L21 17l-2.1.9L18 20l-.9-2.1L15 17l2.1-.9z',
+		filled: false
+	},
 	equalizer: {
 		d: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
 		filled: false

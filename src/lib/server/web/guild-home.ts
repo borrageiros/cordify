@@ -1,5 +1,7 @@
 import type { TrackCatalog } from '../catalog/track-catalog.ts';
-import type { HistoryRepository, PlayedTrack } from '../history/history-repository.ts';
+import type { HistoryRepository } from '../history/history-repository.ts';
+import type { PlayStats } from '../history/play-stats.ts';
+import type { PlayedTrack } from '../history/played-tracks.ts';
 import type { Logger } from '../logger.ts';
 import type { Recommender } from '../recommendations/recommender.ts';
 import type { CatalogTrack } from '#lib/types/catalog.ts';
@@ -17,7 +19,8 @@ export interface GuildHome {
 
 /** Builds a guild's home, issuing catalog ids so the web can play any track shown. */
 export function guildHome(
-	history: HistoryRepository,
+	history: Pick<HistoryRepository, 'recent'>,
+	stats: Pick<PlayStats, 'topTracks'>,
 	catalog: TrackCatalog,
 	guildId: string,
 	now: number
@@ -26,7 +29,7 @@ export function guildHome(
 	return {
 		recent: catalog.issueAll(tracksOf(history.recent(guildId, HOME_SECTION_SIZE))),
 		mostPlayed: catalog.issueAll(
-			tracksOf(history.mostPlayed(guildId, now - MOST_PLAYED_WINDOW_MS, HOME_SECTION_SIZE))
+			tracksOf(stats.topTracks({ guildId }, now - MOST_PLAYED_WINDOW_MS, HOME_SECTION_SIZE))
 		)
 	};
 }

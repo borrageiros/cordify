@@ -1,3 +1,4 @@
+import type { Effects } from '#lib/types/effects.ts';
 import type { Equalizer } from '#lib/types/equalizer.ts';
 import type { Track } from '#lib/types/player.ts';
 
@@ -27,6 +28,12 @@ export interface AudioBackend {
 	 * @throws {AppError} `EQUALIZER_UNAVAILABLE` when the audio server has it turned off.
 	 */
 	setEqualizer(equalizer: Equalizer): Promise<void>;
+	/**
+	 * Applies `effects` like the equalizer: to the current track and the next ones, until
+	 * replaced. Reported positions are in track time, so they already reflect the speed.
+	 * @throws {AppError} `EFFECTS_UNAVAILABLE` when the audio server has a needed filter turned off.
+	 */
+	setEffects(effects: Effects): Promise<void>;
 	/** Releases every resource. The backend is not used again afterwards. */
 	destroy(): Promise<void>;
 }

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { requesterName } from '#lib/components/player/requester-name.ts';
+	import RadioMenu from '#lib/components/radio/RadioMenu.svelte';
 	import TrackRow from '#lib/components/track/TrackRow.svelte';
 	import DragHandle from '#lib/components/ui/DragHandle.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
@@ -53,6 +54,7 @@
 			/>
 		{/snippet}
 		{#snippet actions()}
+			<RadioMenu track={entry.track} trackRef={{ entryId: entry.entryId }} />
 			<IconButton
 				icon="play"
 				size="sm"

@@ -16,6 +16,9 @@
 	--color-accent-hover: var(--theme-accent-hover);
 	--color-on-accent: var(--theme-on-accent);
 	--color-danger: var(--theme-danger);
+	/* Data marks in charts: the accent, or a step darker where the accent is too light to read
+	   as a bar (validated with the dataviz palette checks). */
+	--color-chart: var(--theme-chart);
 }
 
 @theme {
@@ -39,6 +42,16 @@
 			transform: scaleY(1);
 		}
 	}
+
+	/* A toast sliding in from the side. */
+	--animate-toast-in: toast-in 200ms ease-out;
+
+	@keyframes toast-in {
+		from {
+			opacity: 0;
+			transform: translateX(1rem);
+		}
+	}
 }
 
 /* Color themes, named in `#lib/theme/themes.ts`. The server puts the chosen one on `<html>`. */
@@ -57,6 +70,7 @@
 		--theme-accent-hover: #1ed760;
 		--theme-on-accent: #0b1f12;
 		--theme-danger: oklch(0.68 0.19 25);
+		--theme-chart: #1db954;
 		color-scheme: dark;
 	}
 
@@ -73,6 +87,7 @@
 		--theme-accent-hover: #1ed760;
 		--theme-on-accent: #0b1f12;
 		--theme-danger: oklch(0.68 0.19 25);
+		--theme-chart: #1db954;
 		color-scheme: dark;
 	}
 
@@ -90,6 +105,7 @@
 		--theme-accent-hover: #166534;
 		--theme-on-accent: #ffffff;
 		--theme-danger: oklch(0.53 0.2 25);
+		--theme-chart: #15803d;
 		color-scheme: light;
 	}
 
@@ -106,6 +122,7 @@
 		--theme-accent-hover: #c4a3f7;
 		--theme-on-accent: #1d0f33;
 		--theme-danger: oklch(0.7 0.18 20);
+		--theme-chart: #a07cf0;
 		color-scheme: dark;
 	}
 
@@ -122,7 +139,59 @@
 		--theme-accent-hover: #5ccbfa;
 		--theme-on-accent: #04263a;
 		--theme-danger: oklch(0.7 0.18 20);
+		--theme-chart: #0ea5e9;
 		color-scheme: dark;
+	}
+
+	/* Warm near-black, like a dim record room, with an amber accent. */
+	[data-theme='amber'] {
+		--theme-sidebar: #110d07;
+		--theme-bg: #16110a;
+		--theme-surface: #221a10;
+		--theme-surface-hover: #2e2416;
+		--theme-border: #2e2416;
+		--theme-text: #f8f1e7;
+		--theme-text-muted: #bfae96;
+		--theme-accent: #f5a524;
+		--theme-accent-hover: #f7b84f;
+		--theme-on-accent: #2a1a02;
+		--theme-danger: oklch(0.68 0.2 25);
+		--theme-chart: #d48806;
+		color-scheme: dark;
+	}
+
+	/* Dark plum with a raspberry accent. Danger leans orange, so it does not read as the accent. */
+	[data-theme='rose'] {
+		--theme-sidebar: #140b0f;
+		--theme-bg: #1a0f14;
+		--theme-surface: #26161e;
+		--theme-surface-hover: #33202a;
+		--theme-border: #33202a;
+		--theme-text: #faf0f3;
+		--theme-text-muted: #c4a7b2;
+		--theme-accent: #fb7185;
+		--theme-accent-hover: #fd8fa0;
+		--theme-on-accent: #3b0613;
+		--theme-danger: oklch(0.72 0.17 50);
+		--theme-chart: #f43f5e;
+		color-scheme: dark;
+	}
+
+	/* Warm cream paper with a burnt orange accent: a softer light theme. */
+	[data-theme='sepia'] {
+		--theme-sidebar: #f0e8da;
+		--theme-bg: #f7f1e6;
+		--theme-surface: #efe6d6;
+		--theme-surface-hover: #e5d9c4;
+		--theme-border: #e3d6c0;
+		--theme-text: #2b2118;
+		--theme-text-muted: #6b5a48;
+		--theme-accent: #9a4507;
+		--theme-accent-hover: #7c3606;
+		--theme-on-accent: #ffffff;
+		--theme-danger: oklch(0.53 0.2 25);
+		--theme-chart: #9a4507;
+		color-scheme: light;
 	}
 }
 

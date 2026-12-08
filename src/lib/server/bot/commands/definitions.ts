@@ -43,7 +43,7 @@ function addOption(builder: SlashCommandBuilder, spec: OptionSpec): void {
 			.setName(spec.name)
 			.setDescription(description.text)
 			.setDescriptionLocalizations(description.localizations)
-			.setRequired(true);
+			.setRequired(!(spec.kind === 'string' && spec.optional === true));
 
 	switch (spec.kind) {
 		case 'string':

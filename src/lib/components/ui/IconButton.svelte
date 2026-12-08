@@ -9,6 +9,8 @@
 		onclick: () => void;
 		/** Makes it a toggle (`aria-pressed`), highlighted when on. Leave out for plain buttons. */
 		active?: boolean | undefined;
+		/** Accent color, as `active`, but not a toggle: for a menu button whose setting is on. */
+		highlighted?: boolean;
 		disabled?: boolean;
 		/** `primary` is the main control (play); `accent` stands out on artwork. */
 		variant?: 'plain' | 'primary' | 'accent';
@@ -25,6 +27,7 @@
 		label,
 		onclick,
 		active,
+		highlighted = false,
 		disabled = false,
 		variant = 'plain',
 		size = 'md',
@@ -44,7 +47,7 @@
 					? 'bg-accent text-on-accent shadow-lg hover:scale-105 hover:bg-accent-hover'
 					: danger
 						? 'text-text-muted hover:bg-danger/15 hover:text-danger'
-						: active === true
+						: active === true || highlighted
 							? 'text-accent hover:bg-surface-hover'
 							: 'text-text-muted hover:bg-surface-hover hover:text-text'
 		].join(' ')

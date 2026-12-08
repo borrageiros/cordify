@@ -34,6 +34,14 @@ describe('command definitions', () => {
 		}
 	});
 
+	it('require every option but the optional ones, which come last', () => {
+		const radio = commandsJson().find((command) => command.name === 'radio');
+		expect(radio?.options?.map((option) => [option.name, option.required])).toEqual([
+			['kind', true],
+			['query', false]
+		]);
+	});
+
 	it('use descriptions of 1 to 100 characters in every locale', () => {
 		for (const command of commandsJson()) {
 			for (const item of [command, ...(command.options ?? [])]) {

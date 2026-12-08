@@ -5,6 +5,7 @@
 import { AppError } from '../errors.ts';
 import type { AudioBackend } from './audio-backend.ts';
 import { PositionClock } from './position-clock.ts';
+import { NORMAL_EFFECTS, playbackRate, type Effects } from '#lib/types/effects.ts';
 import { FLAT_EQUALIZER, type Equalizer } from '#lib/types/equalizer.ts';
 import { MAX_VOLUME, type PlayerStatus, type Track } from '#lib/types/player.ts';
 
@@ -18,6 +19,7 @@ export class Playback {
 	#volume = DEFAULT_VOLUME;
 	/** Flat on a new player: the equalizer lasts as long as the player, like the volume. */
 	#equalizer: Equalizer = FLAT_EQUALIZER;
+	#effects: Effects = NORMAL_EFFECTS;
 	#playId = 0;
 
 	constructor(backend: AudioBackend) {
@@ -34,6 +36,10 @@ export class Playback {
 
 	get equalizer(): Equalizer {
 		return this.#equalizer;
+	}
+
+	get effects(): Effects {
+		return this.#effects;
 	}
 
 	/** Whether `playId` is the current playback, to discard late backend events. */
@@ -103,6 +109,16 @@ export class Playback {
 	async setEqualizer(equalizer: Equalizer): Promise<void> {
 		await this.#backend.setEqualizer(equalizer);
 		this.#equalizer = equalizer;
+	}
+
+	/**
+	 * Applies the effects, and makes the position advance at their speed. On failure the
+	 * previous ones stay, and the error is thrown.
+	 */
+	async setEffects(effects: Effects): Promise<void> {
+		await this.#backend.setEffects(effects);
+		this.#effects = effects;
+		this.#clock.setRate(playbackRate(effects));
 	}
 
 	/** Syncs the position with the backend's report for playback `playId`. */

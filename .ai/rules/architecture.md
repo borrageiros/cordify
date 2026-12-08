@@ -23,10 +23,13 @@ src/
       errors.ts
       auth/               # Discord OAuth2 and sessions
       db/                 # SQLite connection, migrations, shared track store
-      history/            # play history per guild (recorded from player events)
+      history/            # play history per guild (recorded from player events) and the stats queries over it
+      stats/              # the stats of a server's and a person's pages, and the periods and charts shared with /admin
       catalog/            # ids for the tracks shown to the web; actions refer to tracks by them
       library/            # favorites and playlists (personal or per guild), and who may use them
-      recommendations/    # related tracks per guild (from its history) and autoplay on top of them
+      lyrics/             # song lyrics from LRCLIB, cached in memory; shared by the web and /lyrics
+      recommendations/    # related tracks (cached per seed), recommendations per guild, autoplay and song or artist radios
+      admin/              # who the bot's admins are, and the statistics of the /admin page
       settings/           # per-guild settings that outlive the player (autoplay)
       access/             # "is this user allowed to control this guild's player?"
       player/             # domain: per-guild player and queue. Single source of truth
@@ -89,6 +92,8 @@ There are no roles: anyone who passes these checks can control everything. These
 - `hooks.server.ts` loads the session into `locals.session`. Server code reads the user from there, never from client input.
 - The user's guild list comes from OAuth and is refreshed every 10 minutes with their access token. "Guilds the user shares with the bot" is that list intersected with the bot's gateway cache.
 - Logout is POST only.
+- Bot admins are the Discord user ids in `ADMIN_USER_IDS`, checked by `admin/admins.ts`. Only they see the admin panel (`/admin`) in the profile menu; for anyone else the page answers 404, so it does not reveal that it exists. Its statistics are gathered on each load by `collectAdminStats`, from the history, the gateway cache, the player registry and the Lavalink nodes; nothing is stored for it.
+- The history's statistics are queried by `PlayStats` (`history/play-stats.ts`) for a `PlayScope`: everywhere (`/admin`), one guild (`/guilds/[guildId]/stats`, for its members, who see each other by name, never by id) or one person (`/stats`, only for themselves). `stats/` turns them into the pages' data. Listening time is approximate: a skipped track counts whole.
 
 ## Environment and secrets
 
@@ -107,8 +112,8 @@ There are no roles: anyone who passes these checks can control everything. These
 
 Server to client updates use SSE. Client to server actions use regular requests (form actions or endpoints) that go through the same `access/` and `player/` path as Discord commands.
 
-- `GET /guilds/[guildId]/events` streams `GuildEvent`s (`#lib/types/realtime.ts`): the full player snapshot after every change (`null` when there is no player), with the name of the bot's voice channel (the hub gets it from the gateway cache), and failed tracks. A new subscriber gets the current state first. `GuildEventHub` watches every player the registry creates.
-- Each guild's pages share one connection (`PlayerScope`, read with `getPlayer()`), created by the guild layout and re-created when the guild changes. Pages that show history depend on `GUILD_HISTORY_DEPENDENCY`, which the scope invalidates when a new track starts.
+- `GET /guilds/[guildId]/events` streams `GuildEvent`s (`#lib/types/realtime.ts`): the full player snapshot after every change (`null` when there is no player), with the name of the bot's voice channel (the hub gets it from the gateway cache), failed tracks, and who added songs (`tracksAdded`, which the web shows as a notice unless it was the user). A new subscriber gets the current state first. `GuildEventHub` watches every player the registry creates.
+- Each guild's pages share one connection (`PlayerScope`, read with `getPlayer()`), created by the guild layout and re-created when the guild changes. Pages that show history depend on `GUILD_HISTORY_DEPENDENCY`, and the lyrics page on `CURRENT_TRACK_DEPENDENCY`; the scope invalidates both when a new track starts.
 - The library has its own endpoint, `POST /guilds/[guildId]/library/actions` (`LibraryAction`, `#lib/types/library.ts`). Tracks are named by `TrackRef`: a catalog id, or the entry id of a track in the guild's queue. Personal playlists and favorites belong to the user; guild playlists to the guild, editable by any member, and only visible from that guild's pages. Access is checked in `library/playlist-access.ts`; a playlist the user may not see is reported as not found.
 - The guild layout loads the library view (`page.data.library`, typed in `App.PageData`) and depends on `LIBRARY_DEPENDENCY`; the root `LibraryState` (`getLibrary()`) reads it, so the sidebar can show it, and invalidates it after each change.
 - `POST /guilds/[guildId]/player` takes one `PlayerAction` (`#lib/types/player-actions.ts`), validated with the same zod schema on both sides. It answers 204, or `{ code, params }` with an HTTP status, which the UI translates with `errors.<code>`.

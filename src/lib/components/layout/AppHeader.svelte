@@ -6,11 +6,13 @@
 
 	interface Props {
 		user: SessionUser | null;
+		/** Shows the admin panel in the profile menu. */
+		isAdmin: boolean;
 		/** Hides the header on large screens, where the sidebar shows the brand, language and account. */
 		hasSidebar: boolean;
 	}
 
-	let { user, hasSidebar }: Props = $props();
+	let { user, isAdmin, hasSidebar }: Props = $props();
 </script>
 
 <header class={['flex items-center justify-between gap-4 py-4', hasSidebar && 'lg:hidden']}>
@@ -20,7 +22,7 @@
 		{#if user === null}
 			<LanguageSelect />
 		{:else}
-			<UserMenu {user} />
+			<UserMenu {user} {isAdmin} />
 		{/if}
 	</div>
 </header>

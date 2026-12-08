@@ -9,7 +9,7 @@
 <!-- Keyed by guild, so switching servers opens a fresh connection to the new one. -->
 {#key data.guild.id}
 	<PlayerScope guildId={data.guild.id}>
-		<GuildWorkspace guild={data.guild}>
+		<GuildWorkspace guild={data.guild} selfId={data.user?.id ?? null}>
 			{@render children()}
 		</GuildWorkspace>
 	</PlayerScope>

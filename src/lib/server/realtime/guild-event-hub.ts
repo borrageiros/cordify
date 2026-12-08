@@ -56,6 +56,18 @@ export class GuildEventHub {
 				case 'destroyed':
 					this.#publish(guildId, this.#state(guildId, null));
 					break;
+				case 'tracksAdded': {
+					const [first] = event.entries;
+					if (first === undefined) break;
+					this.#publish(guildId, {
+						type: 'tracksAdded',
+						requester: first.requester,
+						title: first.track.title,
+						count: event.entries.length,
+						position: event.position
+					});
+					break;
+				}
 				case 'trackStarted':
 					// The state change that follows already carries the new track.
 					break;

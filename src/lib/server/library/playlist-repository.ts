@@ -90,6 +90,11 @@ export class PlaylistRepository {
 		});
 	}
 
+	/** Playlists of every owner together, for the admin statistics. */
+	countAll(): number {
+		return countRowSchema.parse(this.db.prepare('SELECT COUNT(*) AS n FROM playlists').get()).n;
+	}
+
 	get(id: string): Playlist | undefined {
 		const row = this.db.prepare(`${SELECT_PLAYLIST} WHERE p.id = ?`).get(id);
 		return row === undefined ? undefined : toPlaylist(row);

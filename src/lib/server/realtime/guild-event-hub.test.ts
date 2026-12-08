@@ -74,6 +74,22 @@ describe('GuildEventHub', () => {
 		expect(events).toContainEqual({ type: 'trackFailed', title: 'broken' });
 	});
 
+	it('reports who added songs, with the first title and how many', async () => {
+		const { registry, hub } = setup();
+		const { events } = record(hub);
+
+		const player = createPlayer(registry);
+		await player.enqueue([track('a'), track('b')], requester, 'next');
+
+		expect(events).toContainEqual({
+			type: 'tracksAdded',
+			requester,
+			title: 'a',
+			count: 2,
+			position: 'next'
+		});
+	});
+
 	it('sends an empty state when the player is destroyed', async () => {
 		const { registry, hub } = setup();
 		createPlayer(registry);

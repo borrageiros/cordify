@@ -23,6 +23,14 @@ describe('PlaylistRepository', () => {
 		expect(playlists.get(id)).toBeUndefined();
 	});
 
+	it('counts the playlists of every owner together', () => {
+		const { playlists } = testLibrary();
+		playlists.create(mine, 'A', 'u', 1);
+		playlists.create(server, 'B', 'u', 2);
+
+		expect(playlists.countAll()).toBe(2);
+	});
+
 	it('keeps tracks in the order added, once each', () => {
 		const { playlists } = testLibrary();
 		const id = playlists.create(server, 'Party', 'u', 1);

@@ -38,7 +38,7 @@ describe('panel buttons', () => {
 		expect(paused[4]).toMatchObject({ style: ButtonStyle.Success, emoji: { name: '🔂' } });
 	});
 
-	it('links to the web when there is a URL, and drops everything once the player is gone', () => {
+	it('links to the web when there is a URL, also once the player is gone', () => {
 		const rows = panelComponents(snapshot(null), WEB_URL, t);
 		expect(rows).toHaveLength(1);
 		expect(rows[0]?.toJSON().components[0]).toMatchObject({
@@ -46,6 +46,7 @@ describe('panel buttons', () => {
 			url: WEB_URL
 		});
 		expect(panelComponents(snapshot('now'), null, t)).toHaveLength(1);
-		expect(panelComponents(null, WEB_URL, t)).toEqual([]);
+		expect(panelComponents(null, WEB_URL, t)).toHaveLength(1);
+		expect(panelComponents(null, null, t)).toEqual([]);
 	});
 });

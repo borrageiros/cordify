@@ -47,4 +47,22 @@ describe('PositionClock', () => {
 		vi.advanceTimersByTime(1_000);
 		expect(clock.read()).toBe(0);
 	});
+
+	it('advances at the rate, keeping the position reached before a change', () => {
+		const clock = new PositionClock();
+		clock.start();
+		vi.advanceTimersByTime(1_000);
+		clock.setRate(1.5);
+		vi.advanceTimersByTime(1_000);
+		expect(clock.read()).toBe(2_500);
+	});
+
+	it('keeps the rate across a reset', () => {
+		const clock = new PositionClock();
+		clock.setRate(2);
+		clock.reset();
+		clock.start();
+		vi.advanceTimersByTime(1_000);
+		expect(clock.read()).toBe(2_000);
+	});
 });

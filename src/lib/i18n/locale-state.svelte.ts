@@ -20,6 +20,14 @@ export class LocaleState {
 	readonly t = (key: MessageKey, params?: MessageParams): string =>
 		translate(this.current, key, params);
 
+	/** A number with the locale's grouping, such as "1,234" or "1.234". */
+	readonly formatNumber = (value: number): string =>
+		new Intl.NumberFormat(this.current).format(value);
+
+	/** A date (epoch ms) in the locale's format; pass `timeZone: 'UTC'` for UTC buckets. */
+	readonly formatDate = (time: number, options: Intl.DateTimeFormatOptions): string =>
+		new Intl.DateTimeFormat(this.current, options).format(time);
+
 	/** Applies the saved preference, or the first supported browser language. Browser only. */
 	detect(): void {
 		this.#apply(resolveLocale(localStorage.getItem(LOCALE_STORAGE_KEY), navigator.languages));

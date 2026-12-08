@@ -27,19 +27,6 @@ describe('HistoryRepository', () => {
 		expect(recent[0]).toMatchObject({ playCount: 2, lastPlayedAt: 3 });
 	});
 
-	it('ranks the most played tracks since a time', () => {
-		const history = setup();
-		history.record('g', entry('old'), 1);
-		history.record('g', entry('old'), 2);
-		history.record('g', entry('old'), 3);
-		history.record('g', entry('a'), 10);
-		history.record('g', entry('b'), 11);
-		history.record('g', entry('b'), 12);
-
-		expect(titles(history.mostPlayed('g', 10, 10))).toEqual(['b', 'a']);
-		expect(titles(history.mostPlayed('g', 0, 1))).toEqual(['old']);
-	});
-
 	it('keeps each guild apart', () => {
 		const history = setup();
 		history.record('g', entry('a'), 1);

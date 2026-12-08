@@ -14,6 +14,10 @@ describe('commandUsage', () => {
 		expect(commandUsage('play')).toBe('/play <query>');
 	});
 
+	it('puts optional options in brackets', () => {
+		expect(commandUsage('radio')).toBe('/radio <kind> [query]');
+	});
+
 	it('is the bare command when it takes no options', () => {
 		expect(commandUsage('skip')).toBe('/skip');
 	});

@@ -8,7 +8,7 @@ import type { TrackResolver } from '../player/player-actions.ts';
 import type { FavoritesRepository } from './favorites-repository.ts';
 import { requirePlaylist, type LibraryViewer } from './playlist-access.ts';
 import type { PlaylistRepository } from './playlist-repository.ts';
-import type { LibraryAction, TrackRef } from '#lib/types/library.ts';
+import type { LocalLibraryAction, PlaylistScope, TrackRef } from '#lib/types/library.ts';
 import type { PlayerSnapshot, Track } from '#lib/types/player.ts';
 
 export interface LibraryDeps {
@@ -27,7 +27,11 @@ export type LibraryActionResult = { readonly playlistId: string } | null;
  * @throws {AppError} `TRACK_EXPIRED` for an unknown catalog id, `QUEUE_ENTRY_NOT_FOUND` for an
  * entry no longer in the guild's queue.
  */
-export function resolveTrackRef(deps: LibraryDeps, guildId: string, ref: TrackRef): Track {
+export function resolveTrackRef(
+	deps: Pick<LibraryDeps, 'catalog' | 'queueOf'>,
+	guildId: string,
+	ref: TrackRef
+): Track {
 	if ('catalogId' in ref) {
 		const [track] = deps.catalog.resolve([ref.catalogId]);
 		if (track !== undefined) return track;
@@ -47,12 +51,20 @@ export function resolveTrackRef(deps: LibraryDeps, guildId: string, ref: TrackRe
  */
 export function runLibraryAction(
 	deps: LibraryDeps,
-	action: LibraryAction,
+	action: LocalLibraryAction,
 	viewer: LibraryViewer,
 	now: number
 ): LibraryActionResult {
 	const resolveOne = (ref: TrackRef): Track => resolveTrackRef(deps, viewer.guildId, ref);
 	const resolve = (refs: readonly TrackRef[]): Track[] => refs.map(resolveOne);
+
+	const createFor = (scope: PlaylistScope, name: string): string =>
+		deps.playlists.create(
+			{ scope, id: scope === 'user' ? viewer.userId : viewer.guildId },
+			name,
+			viewer.userId,
+			now
+		);
 
 	switch (action.type) {
 		case 'like':
@@ -63,13 +75,7 @@ export function runLibraryAction(
 			return null;
 		case 'createPlaylist': {
 			const tracks = resolve(action.tracks);
-			const ownerId = action.scope === 'user' ? viewer.userId : viewer.guildId;
-			const id = deps.playlists.create(
-				{ scope: action.scope, id: ownerId },
-				action.name,
-				viewer.userId,
-				now
-			);
+			const id = createFor(action.scope, action.name);
 			if (tracks.length > 0) deps.playlists.addTracks(id, tracks, viewer.userId, now);
 			return { playlistId: id };
 		}
@@ -89,5 +95,12 @@ export function runLibraryAction(
 			requirePlaylist(deps.playlists, action.playlistId, viewer);
 			deps.playlists.removeTrack(action.playlistId, resolveOne(action.track), now);
 			return null;
+		case 'copyPlaylist': {
+			const source = requirePlaylist(deps.playlists, action.playlistId, viewer);
+			const tracks = deps.playlists.tracksOf(source.id);
+			const id = createFor(action.scope, source.name);
+			if (tracks.length > 0) deps.playlists.addTracks(id, tracks, viewer.userId, now);
+			return { playlistId: id };
+		}
 	}
 }

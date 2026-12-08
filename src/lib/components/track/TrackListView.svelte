@@ -1,7 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import TrackActions from './TrackActions.svelte';
+	import TrackOptions from './TrackOptions.svelte';
 	import TrackRow from './TrackRow.svelte';
+	import { getPlayer } from '#lib/components/player/player-connection.svelte.ts';
 	import Button from '#lib/components/ui/Button.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { CatalogTrack } from '#lib/types/catalog.ts';
@@ -18,8 +19,8 @@
 		empty?: string;
 		/** Extra buttons next to the title, such as rename or delete. */
 		headerActions?: Snippet;
-		/** Extra buttons on each row, such as "remove from playlist". */
-		rowActions?: Snippet<[CatalogTrack]>;
+		/** Extra items in each track's options, such as "remove from this playlist". */
+		rowOptions?: Snippet<[CatalogTrack, () => void]>;
 	}
 
 	let {
@@ -30,13 +31,15 @@
 		playable = false,
 		empty,
 		headerActions,
-		rowActions
+		rowOptions
 	}: Props = $props();
 	const locale = getLocale();
+	const player = getPlayer();
 	const allIds = $derived(tracks.map((item) => item.id));
 </script>
 
-<!-- A titled list of tracks with per-track actions: search results, favorites, playlists. -->
+<!-- A titled list of tracks: search results, favorites, playlists. A click on a track queues it,
+     which plays it when nothing is playing; its other actions are in its options menu. -->
 <section class="flex flex-col gap-4">
 	<div class="flex flex-wrap items-end justify-between gap-4">
 		<div class="min-w-0">
@@ -73,16 +76,31 @@
 		<ol class="flex flex-col">
 			{#each tracks as item, index (item.id)}
 				<li>
-					<TrackRow track={item.track} number={index + 1}>
+					{#snippet itemOptions(close: () => void)}
+						{@render rowOptions?.(item, close)}
+					{/snippet}
+					<TrackRow
+						track={item.track}
+						number={index + 1}
+						onselect={() => {
+							onplay([item.id], 'last');
+						}}
+						selectLabel={locale.t(
+							player.hasCurrent ? 'web.track.addToQueue' : 'web.track.playNow',
+							{
+								title: item.track.title
+							}
+						)}
+					>
 						{#snippet actions()}
-							<TrackActions
+							<TrackOptions
 								track={item.track}
 								trackRef={{ catalogId: item.id }}
 								onplay={(position: QueuePosition) => {
 									onplay([item.id], position);
 								}}
+								extra={rowOptions === undefined ? undefined : itemOptions}
 							/>
-							{@render rowActions?.(item)}
 						{/snippet}
 					</TrackRow>
 				</li>

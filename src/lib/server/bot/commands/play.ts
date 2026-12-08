@@ -11,7 +11,7 @@ import { OPTIONS } from '#lib/types/commands.ts';
  */
 export const play: CommandHandler = async (
 	interaction,
-	{ players, voice, panels, brandIconUrl, t, log }
+	{ players, voice, panels, brandIconUrl, webLink, t, log }
 ) => {
 	const { guildId } = interaction;
 	const voiceChannelId = requireVoiceAccess(
@@ -46,6 +46,6 @@ export const play: CommandHandler = async (
 					t,
 					brandIconUrl
 				);
-	await interaction.editReply({ embeds: [embed] });
+	await interaction.editReply({ embeds: [embed], components: webLink(guildId) });
 	deleteLater(() => interaction.deleteReply(), QUEUED_LIFETIME_MS, log, { guildId });
 };

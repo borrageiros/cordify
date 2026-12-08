@@ -136,7 +136,8 @@ export class PlayerService {
 			guildId: request.guildId,
 			voiceChannelId: request.voiceChannelId,
 			backend,
-			autoplay: this.autoplay
+			autoplay: this.autoplay,
+			onSleep: () => void this.leave(request.guildId, 'sleep timer')
 		});
 		return target.player;
 	}

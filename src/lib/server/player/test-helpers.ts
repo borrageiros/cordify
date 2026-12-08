@@ -2,6 +2,7 @@
 import { vi } from 'vitest';
 import type { AudioBackend } from './audio-backend.ts';
 import type { AudioProvider } from './audio-provider.ts';
+import { NORMAL_EFFECTS } from '#lib/types/effects.ts';
 import { FLAT_EQUALIZER } from '#lib/types/equalizer.ts';
 import type { PlayerSnapshot, QueueEntry, Requester, Track } from '#lib/types/player.ts';
 
@@ -33,6 +34,7 @@ export interface FakeBackend extends AudioBackend {
 	readonly seek: ReturnType<typeof vi.fn<AudioBackend['seek']>>;
 	readonly setVolume: ReturnType<typeof vi.fn<AudioBackend['setVolume']>>;
 	readonly setEqualizer: ReturnType<typeof vi.fn<AudioBackend['setEqualizer']>>;
+	readonly setEffects: ReturnType<typeof vi.fn<AudioBackend['setEffects']>>;
 	readonly destroy: ReturnType<typeof vi.fn<AudioBackend['destroy']>>;
 	/** Id passed to the last `play` call. */
 	lastPlayId(): number;
@@ -52,6 +54,7 @@ export function fakeBackend(failingTitles: readonly string[] = []): FakeBackend 
 		seek: vi.fn<AudioBackend['seek']>(() => Promise.resolve()),
 		setVolume: vi.fn<AudioBackend['setVolume']>(() => Promise.resolve()),
 		setEqualizer: vi.fn<AudioBackend['setEqualizer']>(() => Promise.resolve()),
+		setEffects: vi.fn<AudioBackend['setEffects']>(() => Promise.resolve()),
 		destroy: vi.fn<AudioBackend['destroy']>(() => Promise.resolve()),
 		lastPlayId: () => play.mock.lastCall?.[1] ?? 0
 	};
@@ -85,6 +88,8 @@ export function snapshot(
 		loop: 'off',
 		volume: 100,
 		equalizer: FLAT_EQUALIZER,
+		effects: NORMAL_EFFECTS,
+		sleep: null,
 		autoplay: false,
 		...overrides
 	};

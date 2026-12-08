@@ -1,5 +1,5 @@
 <script lang="ts">
-	import MenuHeading from '#lib/components/ui/MenuHeading.svelte';
+	import PresetPicker from './PresetPicker.svelte';
 	import Slider from '#lib/components/ui/Slider.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import {
@@ -8,7 +8,8 @@
 		MAX_EQUALIZER_LEVEL,
 		presetOf,
 		PRESET_LEVELS,
-		type Equalizer
+		type Equalizer,
+		type EqualizerPreset
 	} from '#lib/types/equalizer.ts';
 
 	interface Props {
@@ -25,32 +26,16 @@
 </script>
 
 <!-- The presets, then one slider per band. Moving a slider makes the equalizer custom. -->
-<div class="flex items-center justify-between pr-3">
-	<MenuHeading>{locale.t('web.player.equalizer')}</MenuHeading>
-	{#if current === null}
-		<span class="pt-1 text-xs font-semibold text-accent">{locale.t('equalizer.custom')}</span>
-	{/if}
-</div>
-<div class="flex flex-wrap gap-1.5 px-3 py-1">
-	{#each EQUALIZER_PRESETS as preset (preset)}
-		<button
-			type="button"
-			aria-pressed={preset === current}
-			onclick={() => {
-				onchange(PRESET_LEVELS[preset]);
-			}}
-			class={[
-				'cursor-pointer rounded-pill px-3 py-1 text-xs font-semibold transition-colors',
-				'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent',
-				preset === current
-					? 'bg-accent text-on-accent'
-					: 'bg-surface-hover text-text-muted hover:text-text'
-			]}
-		>
-			{locale.t(`equalizer.presets.${preset}`)}
-		</button>
-	{/each}
-</div>
+<PresetPicker
+	title={locale.t('web.player.equalizer')}
+	presets={EQUALIZER_PRESETS}
+	{current}
+	labelOf={(preset: EqualizerPreset) => locale.t(`equalizer.presets.${preset}`)}
+	customLabel={locale.t('equalizer.custom')}
+	onselect={(preset: EqualizerPreset) => {
+		onchange(PRESET_LEVELS[preset]);
+	}}
+/>
 <div class="flex flex-col gap-3 px-3 pt-3 pb-2">
 	{#each EQUALIZER_BANDS as band (band)}
 		<div class="flex items-center gap-3">

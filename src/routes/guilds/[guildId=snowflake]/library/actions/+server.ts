@@ -4,6 +4,7 @@ import { getTrackCatalog } from '#lib/server/catalog/catalog.ts';
 import { AppError } from '#lib/server/errors.ts';
 import { runLibraryAction } from '#lib/server/library/library-actions.ts';
 import { getFavorites, getPlaylists } from '#lib/server/library/library.ts';
+import { importPlaylist } from '#lib/server/library/playlist-import.ts';
 import { logger } from '#lib/server/logger.ts';
 import { errorResponse } from '#lib/server/web/error-response.ts';
 import { requireGuildAccess } from '#lib/server/web/guild-access.ts';
@@ -26,6 +27,15 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 	try {
 		const { session } = await requireGuildAccess(locals.session, params.guildId);
 		const action = await parseAction(request);
+		const viewer = viewerOf(session, params.guildId);
+		if (action.type === 'importPlaylist') {
+			const imported = await importPlaylist(
+				getPlaylists(),
+				(query) => getBot().players.search(params.guildId, query),
+				{ url: action.url, scope: action.scope, viewer, now: Date.now() }
+			);
+			return Response.json(imported);
+		}
 		const result = runLibraryAction(
 			{
 				favorites: getFavorites(),
@@ -34,7 +44,7 @@ export const POST: RequestHandler = async ({ locals, params, request }) => {
 				queueOf: (guildId) => getBot().players.find(guildId)?.snapshot()
 			},
 			action,
-			viewerOf(session, params.guildId),
+			viewer,
 			Date.now()
 		);
 		return Response.json(result);

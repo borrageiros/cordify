@@ -20,6 +20,11 @@ export class PlayerRegistry {
 		return this.#players.get(guildId);
 	}
 
+	/** Every player there is now. */
+	all(): GuildPlayer[] {
+		return [...this.#players.values()];
+	}
+
 	/**
 	 * Creates the player of a guild.
 	 * @throws {Error} if the guild already has one: destroy it first.

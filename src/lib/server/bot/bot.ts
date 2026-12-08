@@ -1,6 +1,6 @@
 /**
  * Assembles the bot: Discord client, Lavalink manager and nodes, the player service with
- * autoplay, and the recommender, wired to the gateway events. Started once from the server `init` hook.
+ * autoplay, the recommender and radios, wired to the gateway events. Started once from the server `init` hook.
  */
 import { once } from 'node:events';
 import { Events, GatewayDispatchEvents, type Client } from 'discord.js';
@@ -15,7 +15,9 @@ import type { HistoryRepository } from '../history/history-repository.ts';
 import type { PlayerRegistry } from '../player/player-registry.ts';
 import { PlayerService } from '../player/player-service.ts';
 import { RecommendedAutoplay } from '../recommendations/recommended-autoplay.ts';
+import { RadioBuilder } from '../recommendations/radio.ts';
 import { Recommender } from '../recommendations/recommender.ts';
+import { RelatedTracks } from '../recommendations/related-tracks.ts';
 import type { GuildSettingsRepository } from '../settings/guild-settings-repository.ts';
 import { createChannelAnnounce } from './channel-announce.ts';
 import { BRAND_ICON_PATH } from './embeds/embed-style.ts';
@@ -26,7 +28,9 @@ import { panelComponents } from './panel/panel-buttons.ts';
 import { createInteractionHandler } from './events/interaction-create.ts';
 import { createVoiceStateHandler } from './events/voice-state-update.ts';
 import { TrackFailureAnnouncer } from './track-failure-announcer.ts';
-
+import { summarizeNode } from '../lavalink/node-summary.ts';
+import type { AdminNode } from '#lib/types/admin.ts';
+import type { LyricsService } from '../lyrics/lyrics-service.ts';
 export interface BotOptions {
 	readonly token: string;
 	readonly clientId: string;
@@ -36,6 +40,7 @@ export interface BotOptions {
 	readonly settings: GuildSettingsRepository;
 	/** Public URL of the web app, without a trailing slash, to link guild pages from Discord. */
 	readonly publicUrl: string | undefined;
+	readonly lyrics: LyricsService;
 	readonly logger: Logger;
 }
 
@@ -43,6 +48,9 @@ export interface Bot {
 	readonly client: Client;
 	readonly players: PlayerService;
 	readonly recommender: Recommender;
+	readonly radio: RadioBuilder;
+	/** The Lavalink nodes connected now, best first. */
+	nodes(): AdminNode[];
 	/** Logs in and connects to Lavalink. Resolves once the bot is ready. */
 	start(): Promise<void>;
 	/** Destroys every player, then disconnects from Lavalink and Discord. */
@@ -58,13 +66,20 @@ export function createBot(options: BotOptions): Bot {
 	});
 	const pool = new NodePool(manager, options.directory, log);
 	const provider = new LavalinkAudioProvider(manager, pool, log);
-	const recommender = new Recommender(provider, options.history);
+	const related = new RelatedTracks(provider);
+	const recommender = new Recommender(related, options.history);
 	const autoplay = new RecommendedAutoplay(options.settings, recommender);
 	const players = new PlayerService(options.registry, provider, log, autoplay);
+	const radio = new RadioBuilder(
+		related,
+		async (guildId, query) => (await players.search(guildId, query)).tracks
+	);
 
+	const guildWebUrl = (guildId: string, path = ''): string | null =>
+		options.publicUrl === undefined ? null : `${options.publicUrl}/guilds/${guildId}${path}`;
 	const announcer = new TrackFailureAnnouncer(
 		options.registry,
-		createChannelAnnounce(client, log),
+		createChannelAnnounce(client, guildWebUrl, log),
 		log
 	);
 	const brandIconUrl =
@@ -74,8 +89,7 @@ export function createBot(options: BotOptions): Bot {
 		options.registry,
 		(guildId, snapshot) => {
 			const t = guildTranslator(client, guildId);
-			const webUrl =
-				options.publicUrl === undefined ? null : `${options.publicUrl}/guilds/${guildId}`;
+			const webUrl = guildWebUrl(guildId);
 			return {
 				embeds: [nowPlayingEmbed(snapshot, t, brandIconUrl)],
 				components: panelComponents(snapshot, webUrl, t)
@@ -83,7 +97,16 @@ export function createBot(options: BotOptions): Bot {
 		},
 		log
 	);
-	const onInteraction = createInteractionHandler({ players, panels, brandIconUrl, announcer, log });
+	const onInteraction = createInteractionHandler({
+		players,
+		panels,
+		brandIconUrl,
+		lyrics: options.lyrics,
+		radio,
+		guildWebUrl,
+		announcer,
+		log
+	});
 	const onVoiceState = createVoiceStateHandler(players);
 	client.on(Events.InteractionCreate, (interaction) => void onInteraction(interaction));
 	client.on(Events.VoiceStateUpdate, (oldState, newState) => {
@@ -109,6 +132,8 @@ export function createBot(options: BotOptions): Bot {
 		client,
 		players,
 		recommender,
+		radio,
+		nodes: () => pool.connectedNodes().map(summarizeNode),
 		async start() {
 			const ready = once(client, Events.ClientReady);
 			await client.login(options.token);

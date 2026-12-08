@@ -4,7 +4,8 @@ import { HistoryRepository } from '../history/history-repository.ts';
 import { createLogger } from '../logger.ts';
 import type { AudioProvider } from '../player/audio-provider.ts';
 import { entry, track } from '../player/test-helpers.ts';
-import { RELATED_TTL_MS, Recommender } from './recommender.ts';
+import { Recommender } from './recommender.ts';
+import { RelatedTracks } from './related-tracks.ts';
 
 const silentLogger = createLogger('error', () => undefined);
 
@@ -14,9 +15,8 @@ function setup(relatedBySeed: Record<string, string[]>) {
 	const related = vi.fn<AudioProvider['related']>((_guildId, seed) =>
 		Promise.resolve((relatedBySeed[seed.title] ?? []).map((title) => track(title)))
 	);
-	const clock = { now: 0 };
-	const recommender = new Recommender({ related }, history, () => clock.now);
-	return { history, related, recommender, clock };
+	const recommender = new Recommender(new RelatedTracks({ related }), history);
+	return { history, related, recommender };
 }
 
 const titles = (tracks: readonly { title: string }[]): string[] => tracks.map((t) => t.title);
@@ -40,24 +40,5 @@ describe('Recommender', () => {
 		const { recommender } = setup({ a: ['x', 'y', 'z'] });
 
 		expect(titles(await recommender.after('g', track('a'), 2))).toEqual(['x', 'y']);
-	});
-
-	it('reuses related tracks for a while, then asks again', async () => {
-		const { related, recommender, clock } = setup({ a: ['x'] });
-		await recommender.after('g', track('a'), 5);
-		await recommender.after('other', track('a'), 5);
-		expect(related).toHaveBeenCalledOnce();
-
-		clock.now = RELATED_TTL_MS;
-		await recommender.after('g', track('a'), 5);
-		expect(related).toHaveBeenCalledTimes(2);
-	});
-
-	it('does not keep empty answers', async () => {
-		const { related, recommender } = setup({});
-		await recommender.after('g', track('a'), 5);
-		await recommender.after('g', track('a'), 5);
-
-		expect(related).toHaveBeenCalledTimes(2);
 	});
 });

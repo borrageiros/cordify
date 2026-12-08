@@ -5,7 +5,16 @@
  */
 import { z } from 'zod';
 
-export const THEMES = ['black', 'discord', 'light', 'lilac', 'ocean'] as const;
+export const THEMES = [
+	'black',
+	'discord',
+	'light',
+	'lilac',
+	'ocean',
+	'amber',
+	'rose',
+	'sepia'
+] as const;
 
 export type Theme = (typeof THEMES)[number];
 

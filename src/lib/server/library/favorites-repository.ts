@@ -83,6 +83,11 @@ export class FavoritesRepository {
 		return countRowSchema.parse(row).n;
 	}
 
+	/** Favorites of every user together, for the admin statistics. */
+	countAll(): number {
+		return countRowSchema.parse(this.db.prepare('SELECT COUNT(*) AS n FROM favorites').get()).n;
+	}
+
 	#has(userId: string, trackId: number): boolean {
 		return (
 			this.db

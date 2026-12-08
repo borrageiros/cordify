@@ -4,7 +4,7 @@
 	import Button from '#lib/components/ui/Button.svelte';
 	import Drawer from '#lib/components/ui/Drawer.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
-	import type { PlaylistScope } from '#lib/types/library.ts';
+	import type { PlaylistScope, PlaylistSource } from '#lib/types/library.ts';
 
 	const locale = getLocale();
 	const library = getLibrary();
@@ -16,10 +16,12 @@
 		if (done !== undefined) library.closePicker();
 	}
 
-	async function create(name: string, scope: PlaylistScope): Promise<boolean> {
+	/** The form offers no links here, so the source is always an empty playlist with a name. */
+	async function create(source: PlaylistSource, scope: PlaylistScope): Promise<boolean> {
+		if (source.kind !== 'empty') return false;
 		const done = await library.send({
 			type: 'createPlaylist',
-			name,
+			name: source.name,
 			scope,
 			tracks: [...(library.picking ?? [])]
 		});

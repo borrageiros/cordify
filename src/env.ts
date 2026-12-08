@@ -1,5 +1,6 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 import { z } from 'zod';
+import { adminIdsSchema } from '#lib/server/admin/admin-ids.ts';
 import { LOG_LEVELS } from '#lib/server/log-level.ts';
 
 /** Environment variables, validated when the app starts. Document every one in `.env.example`. */
@@ -31,6 +32,11 @@ export const variables = defineEnvVars({
 				.transform((url) => url.replace(/\/+$/, ''))
 				.optional()
 		)
+	},
+	ADMIN_USER_IDS: {
+		description:
+			'Discord user ids of the bot admins, separated by commas. They can open /admin. Optional: empty means no admins.',
+		schema: adminIdsSchema
 	},
 	DATABASE_PATH: {
 		description: 'SQLite file for history and library. Its folder is created if missing.',

@@ -12,17 +12,19 @@
 
 	interface Props {
 		user: SessionUser;
+		/** Adds the entry that opens the admin panel. */
+		isAdmin?: boolean;
 		/** Which way the menu opens: `up` at the bottom of the sidebar. */
 		placement?: 'up' | 'down';
 	}
 
-	let { user, placement = 'down' }: Props = $props();
+	let { user, isAdmin = false, placement = 'down' }: Props = $props();
 	const locale = getLocale();
 	const help = getHelp();
 </script>
 
-<!-- The profile opens a menu with the language, the theme, the Discord commands and signing
-     out. -->
+<!-- The profile opens a menu with the language, the theme, the Discord commands, the person's
+     own stats and signing out. -->
 <Dropdown label={locale.t('web.accountMenu')} {placement}>
 	{#snippet trigger()}
 		<span class="flex min-w-0 items-center gap-3">
@@ -54,6 +56,20 @@
 				{locale.t('web.help.title')}
 			</span>
 		</Button>
+		<Button variant="row" href={resolve('/stats')} onclick={close}>
+			<span class="flex items-center gap-3">
+				<Icon name="stats" size="sm" />
+				{locale.t('web.stats.mine.title')}
+			</span>
+		</Button>
+		{#if isAdmin}
+			<Button variant="row" href={resolve('/admin')} onclick={close}>
+				<span class="flex items-center gap-3">
+					<Icon name="shield" size="sm" />
+					{locale.t('web.admin.title')}
+				</span>
+			</Button>
+		{/if}
 		<form method="POST" action={resolve('/auth/logout')}>
 			<Button type="submit" variant="row" danger>
 				<span class="flex items-center gap-3">

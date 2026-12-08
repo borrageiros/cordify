@@ -25,12 +25,21 @@ export const es: Dictionary = {
 		PLAYLIST_FULL: 'Una lista puede tener hasta {max} canciones.',
 		PLAYLIST_LIMIT: 'Puedes tener hasta {max} listas aquí.',
 		FAVORITES_FULL: 'Puedes tener hasta {max} canciones favoritas.',
-		EQUALIZER_UNAVAILABLE: 'El servidor de música en uso tiene el ecualizador desactivado.'
+		EQUALIZER_UNAVAILABLE: 'El servidor de música en uso tiene el ecualizador desactivado.',
+		EFFECTS_UNAVAILABLE: 'El servidor de música en uso tiene ese efecto desactivado.',
+		NOT_A_PLAYLIST:
+			'Ese enlace no es una playlist. Pega el enlace de una playlist de YouTube o Spotify.',
+		LYRICS_UNAVAILABLE: 'No se ha podido obtener la letra ahora. Prueba de nuevo en un momento.'
 	},
 	commands: {
 		play: {
 			description: 'Reproduce una canción o añádela a la cola',
 			query: { description: 'Nombre o enlace de la canción' }
+		},
+		radio: {
+			description: 'Añade a la cola la radio de una canción o de un artista',
+			kind: { description: 'Radio de la canción o de su artista' },
+			query: { description: 'Canción o artista; vacío para lo que suena' }
 		},
 		skip: { description: 'Salta la canción actual' },
 		stop: { description: 'Para la música y vacía la cola' },
@@ -51,11 +60,20 @@ export const es: Dictionary = {
 			description: 'Cambia el ecualizador',
 			preset: { description: 'Sonido que usar' }
 		},
+		effect: {
+			description: 'Aplica un efecto de sonido: nightcore o vaporwave',
+			preset: { description: 'Efecto que usar' }
+		},
+		sleep: {
+			description: 'Haz que el bot salga del canal de voz al cabo de un rato',
+			when: { description: 'Cuándo salir' }
+		},
 		loop: {
 			description: 'Repite la canción actual o toda la cola',
 			mode: { description: 'Qué repetir' },
 			modes: { off: 'Nada', track: 'Canción actual', queue: 'Toda la cola' }
 		},
+		lyrics: { description: 'Muestra la letra de la canción actual (solo a ti)' },
 		shuffle: { description: 'Mezcla la cola' },
 		move: {
 			description: 'Mueve una canción a otro lugar de la cola',
@@ -87,7 +105,61 @@ export const es: Dictionary = {
 			treble: 'Agudos'
 		}
 	},
+	effects: {
+		presets: {
+			normal: 'Normal',
+			nightcore: 'Nightcore',
+			vaporwave: 'Vaporwave'
+		},
+		custom: 'Personalizado',
+		speed: 'Velocidad',
+		pitch: 'Tono',
+		factor: '{value}×'
+	},
+	radio: {
+		name: 'Radio de {name}',
+		kinds: { track: 'Canción', artist: 'Artista' }
+	},
+	sleep: {
+		choices: {
+			min15: '15 minutos',
+			min30: '30 minutos',
+			min45: '45 minutos',
+			min60: '1 hora',
+			min90: '1 hora y 30 minutos',
+			endOfTrack: 'Al acabar esta canción',
+			off: 'Desactivado'
+		}
+	},
 	web: {
+		notices: {
+			added: {
+				now: '{name} ha puesto {title}',
+				next: '{name} ha puesto {title} a continuación',
+				last: '{name} ha añadido {title} a la cola'
+			},
+			addedMany: '{name} ha añadido {count} canciones a la cola'
+		},
+		radio: {
+			menu: 'Radio',
+			track: 'Ir a la radio de la canción',
+			artist: 'Ir a la radio de {name}',
+			title: 'Radio',
+			kinds: { track: 'Radio de canción', artist: 'Radio de artista' },
+			loading: 'Sintonizando…',
+			empty: 'Ahora mismo no se han encontrado canciones parecidas. Prueba otra vez en un momento.',
+			saveToMine: 'Guardar en tus listas',
+			saveToServer: 'Guardar en las listas del servidor'
+		},
+		lyrics: {
+			title: 'Letra',
+			loading: 'Buscando la letra…',
+			notFound: 'No hay letra para esta canción.',
+			instrumental: 'Esta canción es instrumental.',
+			nothingPlaying: 'No suena nada. Aquí aparecerá la letra de la próxima canción.',
+			notSynced: 'Esta letra no está sincronizada con la canción.',
+			source: 'Letra de LRCLIB'
+		},
 		login: {
 			button: 'Iniciar sesión con Discord'
 		},
@@ -126,9 +198,89 @@ export const es: Dictionary = {
 			discord: 'Discord',
 			light: 'Claro',
 			lilac: 'Lila',
-			ocean: 'Océano'
+			ocean: 'Océano',
+			amber: 'Ámbar',
+			rose: 'Rosa',
+			sepia: 'Papel'
 		},
 		accountMenu: 'Cuenta, idioma y tema',
+		admin: {
+			title: 'Panel de administración',
+			generatedAt: 'Datos de las {time}',
+			refresh: 'Actualizar',
+			overview: {
+				guilds: 'Servidores',
+				members: 'Miembros',
+				playingGuilds: 'Sonando ahora',
+				listeners: 'Escuchando ahora',
+				plays: 'Reproducciones',
+				users: 'Personas que han puesto música',
+				activeGuilds: 'Servidores con reproducciones',
+				nodes: 'Nodos de Lavalink',
+				sessions: 'Sesiones web',
+				uptime: 'Tiempo activo',
+				memory: 'Memoria',
+				favorites: 'Canciones en favoritos',
+				playlists: 'Listas'
+			},
+			uptime: '{days} d {hours} h {minutes} min',
+			megabytes: '{value} MB',
+			players: 'Sonando ahora',
+			noPlayers: 'El bot no está en ningún canal de voz ahora mismo.',
+			guilds: 'Todos los servidores',
+			topGuilds: 'Servidores más activos',
+			topUsers: 'Personas más activas',
+			topTracks: 'Canciones más escuchadas',
+			nodes: 'Nodos conectados',
+			noNodes: 'No hay ningún nodo de Lavalink conectado.',
+			columns: {
+				channel: 'Canal',
+				listeners: 'Oyentes',
+				queue: 'En cola',
+				members: 'Miembros',
+				joined: 'Entrada del bot',
+				node: 'Nodo',
+				players: 'Reproductores',
+				cpu: 'CPU',
+				uptime: 'Tiempo activo'
+			},
+			paused: 'En pausa',
+			idle: 'Nada cargado',
+			percent: '{value} %'
+		},
+		stats: {
+			periods: { week: 'Últimos 7 días', month: 'Últimos 30 días', year: 'Último año' },
+			period: 'Periodo',
+			activity: 'Reproducciones por {unit}',
+			units: { day: 'día', month: 'mes' },
+			activityTable: 'Ver como tabla',
+			noData: 'No se ha reproducido nada en este periodo.',
+			leftGuild: 'Servidor del que salió el bot',
+			listened: '{hours} h {minutes} min',
+			approximate: 'Aproximado: una canción saltada cuenta entera.',
+			tiles: {
+				plays: 'Reproducciones',
+				listeners: 'Personas que han puesto música',
+				listened: 'Tiempo de escucha',
+				guilds: 'Servidores'
+			},
+			topPeople: 'Quién pone más música',
+			topTracks: 'Canciones más escuchadas',
+			topArtists: 'Artistas más escuchados',
+			topGuilds: 'Dónde pones más música',
+			columns: {
+				rank: '#',
+				user: 'Usuario',
+				id: 'Id',
+				server: 'Servidor',
+				track: 'Canción',
+				artist: 'Artista',
+				plays: 'Reproducciones',
+				date: 'Fecha'
+			},
+			guild: { title: 'Estadísticas del servidor', heading: 'Estadísticas de {name}' },
+			mine: { title: 'Tus estadísticas', privacy: 'Solo tú puedes ver esta página.' }
+		},
 		help: {
 			title: 'Comandos de Discord',
 			close: 'Cerrar los comandos',
@@ -169,6 +321,11 @@ export const es: Dictionary = {
 			seek: 'Posición de la canción',
 			volume: 'Volumen',
 			equalizer: 'Ecualizador',
+			effects: 'Efectos',
+			lyrics: 'Letra',
+			sleep: 'Temporizador de apagado',
+			sleepIn: 'El bot sale en {time}',
+			sleepAtEnd: 'El bot sale al acabar esta canción',
 			queueToggle: 'Cola',
 			autoplay: 'Reproducción automática: seguir con canciones parecidas al acabar la cola',
 			autoplayRequester: 'Reproducción automática',
@@ -202,20 +359,35 @@ export const es: Dictionary = {
 			noPlaylists: 'Todavía no hay listas.',
 			like: 'Guardar {title} en canciones que te gustan',
 			unlike: 'Quitar {title} de canciones que te gustan',
-			addToPlaylist: 'Añadir {title} a una lista',
 			pickPlaylist: 'Añadir a una lista',
 			rename: 'Renombrar la lista',
 			save: 'Guardar',
 			cancel: 'Cancelar',
 			delete: 'Borrar la lista',
 			confirmDelete: '¿Borrarla para siempre?',
-			removeFromPlaylist: 'Quitar {title} de esta lista',
+			source: 'Cómo empezar la playlist',
+			sources: { empty: 'Vacía', link: 'Desde un enlace' },
+			link: 'Enlace de la playlist',
+			linkPlaceholder: 'https://www.youtube.com/playlist?list=…',
+			linkHint: 'Una playlist de YouTube o Spotify. Se importan hasta 500 canciones.',
+			creating: 'Creando…',
+			copyToMine: 'Guardar una copia en mis playlists',
+			copyToServer: 'Compartir una copia con este servidor',
 			emptyPlaylist: 'Esta lista está vacía. Añade canciones desde la búsqueda o desde el inicio.',
 			emptyFavorites: 'Aquí aparecerán las canciones que te gusten.'
 		},
 		track: {
+			options: {
+				label: 'Opciones de {title}',
+				forcePlay: 'Forzar reproducción',
+				playNext: 'Reproducir a continuación',
+				addToQueue: 'Añadir a la cola',
+				addToPlaylist: 'Añadir a una lista',
+				like: 'Guardar en canciones que te gustan',
+				unlike: 'Quitar de canciones que te gustan',
+				removeFromPlaylist: 'Quitar de esta lista'
+			},
 			playNow: 'Reproducir {title}',
-			playNext: 'Reproducir {title} a continuación',
 			addToQueue: 'Añadir {title} a la cola',
 			playAll: 'Reproducir todo',
 			addAll: 'Añadir todo a la cola'
@@ -239,6 +411,13 @@ export const es: Dictionary = {
 		seeked: '⏩ Saltado a {position}.',
 		volumeSet: '🔊 Volumen al {volume}%.',
 		equalizerSet: '🎚️ Ecualizador: {preset}.',
+		effectSet: '✨ Efecto: {preset}.',
+		lyricsTruncated: 'El resto de la letra está en la web: abre el título.',
+		sleepSet: {
+			duration: '😴 Saldré del canal de voz en {minutes} minutos.',
+			endOfTrack: '😴 Saldré del canal de voz al acabar esta canción.',
+			off: '⏰ Temporizador de apagado desactivado.'
+		},
 		loop: {
 			off: '➡️ Repetición desactivada.',
 			track: '🔂 Repitiendo la canción actual.',
@@ -277,7 +456,9 @@ export const es: Dictionary = {
 				queue: 'Repitiendo la cola'
 			},
 			autoplayOn: 'Autoplay activado',
-			equalizer: 'EQ {preset}'
+			sleepOn: 'Temporizador activo',
+			equalizer: 'EQ {preset}',
+			effect: 'FX {preset}'
 		},
 		queue: {
 			title: 'Cola',

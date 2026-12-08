@@ -49,6 +49,12 @@ export class AuthService {
 		});
 	}
 
+	/** Web sessions that have not expired, for the admin statistics. */
+	activeSessions(): number {
+		this.store.sweep();
+		return this.store.size;
+	}
+
 	getSession(token: string): Session | undefined {
 		return this.store.get(token);
 	}

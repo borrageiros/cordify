@@ -51,6 +51,10 @@ export async function runPlayerAction(
 			return player.setVolume(action.volume);
 		case 'equalizer':
 			return player.setEqualizer(action.equalizer);
+		case 'effects':
+			return player.setEffects(action.effects);
+		case 'sleep':
+			return player.setSleepTimer(action.choice);
 		case 'loop':
 			return player.setLoop(action.mode);
 		case 'autoplay':

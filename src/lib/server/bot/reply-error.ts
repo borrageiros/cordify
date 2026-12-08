@@ -6,12 +6,13 @@ import { errorEmbed } from './embeds/notice-embeds.ts';
 
 /**
  * Tells the user that their command failed, privately. A deferred public reply is replaced by
- * a private follow-up, since a reply cannot change its visibility.
+ * a private follow-up, since a reply cannot change its visibility. Like every reply, it links to
+ * the guild's page.
  */
 export async function replyError(
-	interaction: RepliableInteraction,
+	interaction: RepliableInteraction<'cached'>,
 	error: unknown,
-	t: CommandContext['t'],
+	{ t, webLink }: Pick<CommandContext, 't' | 'webLink'>,
 	log: Logger
 ): Promise<void> {
 	if (!(error instanceof AppError)) {
@@ -20,6 +21,7 @@ export async function replyError(
 	const params = error instanceof AppError ? error.params : {};
 	const reply = {
 		embeds: [errorEmbed(t(`errors.${toErrorCode(error)}`, params))],
+		components: webLink(interaction.guildId),
 		flags: MessageFlags.Ephemeral
 	} as const;
 

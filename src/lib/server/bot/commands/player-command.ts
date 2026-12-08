@@ -26,11 +26,14 @@ export type PlayerCommandAction = (
  * Fails with `NOTHING_PLAYING` when the bot is not in a channel.
  */
 export function playerCommand(action: PlayerCommandAction): CommandHandler {
-	return async (interaction, { players, voice, t, log }) => {
+	return async (interaction, { players, voice, webLink, t, log }) => {
 		const player = players.require(interaction.guildId);
 		requireVoiceAccess(voice, interaction.user.id, player.voiceChannelId);
 		const notice = await action(player, interaction, t, players);
-		await interaction.reply({ embeds: [noticeEmbed(notice)] });
+		await interaction.reply({
+			embeds: [noticeEmbed(notice)],
+			components: webLink(interaction.guildId)
+		});
 		deleteLater(() => interaction.deleteReply(), NOTICE_LIFETIME_MS, log, {
 			guildId: interaction.guildId
 		});

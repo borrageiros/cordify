@@ -3,6 +3,7 @@ import { createLogger } from '../logger.ts';
 import { GuildPlayer, RESTART_THRESHOLD_MS, type PlayerEvent } from './guild-player.ts';
 import { DEFAULT_VOLUME } from './playback.ts';
 import { fakeBackend, requester, track, type FakeBackend } from './test-helpers.ts';
+import { NORMAL_EFFECTS, PRESET_EFFECTS } from '#lib/types/effects.ts';
 import { FLAT_EQUALIZER, PRESET_LEVELS } from '#lib/types/equalizer.ts';
 
 const silentLogger = createLogger('error', () => undefined);
@@ -260,6 +261,61 @@ describe('GuildPlayer', () => {
 
 			await expect(player.setEqualizer(PRESET_LEVELS.bass)).rejects.toThrow('filter disabled');
 			expect(player.snapshot().equalizer).toEqual(PRESET_LEVELS.pop);
+		});
+
+		it('starts normal, and applies and shows new effects', async () => {
+			const { player, backend } = createPlayer();
+			expect(player.snapshot().effects).toEqual(NORMAL_EFFECTS);
+
+			await player.setEffects(PRESET_EFFECTS.nightcore);
+			expect(backend.setEffects).toHaveBeenCalledWith(PRESET_EFFECTS.nightcore);
+			expect(player.snapshot().effects).toEqual(PRESET_EFFECTS.nightcore);
+		});
+
+		it('keeps the previous effects when the backend refuses new ones', async () => {
+			const { player, backend } = createPlayer();
+			await player.setEffects(PRESET_EFFECTS.vaporwave);
+			backend.setEffects.mockRejectedValueOnce(new Error('filter disabled'));
+
+			await expect(player.setEffects(PRESET_EFFECTS.nightcore)).rejects.toThrow('filter disabled');
+			expect(player.snapshot().effects).toEqual(PRESET_EFFECTS.vaporwave);
+		});
+
+		it('advances the position at the speed of the effects', async () => {
+			const { player } = createPlayer();
+			await player.enqueue([track('a')], requester);
+			await player.setEffects(PRESET_EFFECTS.nightcore);
+			vi.advanceTimersByTime(10_000);
+			expect(player.snapshot().positionMs).toBe(13_000);
+		});
+
+		it('shows the sleep timer, and refuses the end of the track when nothing plays', async () => {
+			const { player } = createPlayer();
+			await expect(player.setSleepTimer('endOfTrack')).rejects.toMatchObject({
+				code: 'NOTHING_PLAYING'
+			});
+			await player.setSleepTimer('min30');
+			expect(player.snapshot().sleep).toMatchObject({ kind: 'timer' });
+			await player.setSleepTimer('off');
+			expect(player.snapshot().sleep).toBeNull();
+		});
+
+		it('asks to leave instead of playing on when the sleep timer waits for the track end', async () => {
+			const backend = fakeBackend();
+			const onSleep = vi.fn();
+			const player = new GuildPlayer({
+				guildId: 'guild-1',
+				voiceChannelId: 'voice-1',
+				backend,
+				logger: silentLogger,
+				onSleep
+			});
+			await player.enqueue([track('a'), track('b')], requester);
+			await player.setSleepTimer('endOfTrack');
+
+			await player.handleTrackEnd(backend.lastPlayId(), 'finished');
+			expect(onSleep).toHaveBeenCalledOnce();
+			expect(backend.play).toHaveBeenCalledTimes(1);
 		});
 
 		it('clamps the volume to 0..100', async () => {
