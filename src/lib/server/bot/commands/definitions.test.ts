@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { COMMAND_ALIASES, COMMAND_NAMES, commandsJson, resolveCommand } from './definitions.ts';
+import { commandsJson, resolveCommand } from './definitions.ts';
+import { COMMAND_ALIASES, COMMAND_NAMES } from '#lib/types/commands.ts';
 
 /** Discord's rule for command and option names. */
 const NAME_PATTERN = /^[-_\p{L}\p{N}]{1,32}$/u;

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import LoginCard from '#lib/components/auth/LoginCard.svelte';
 	import GuildList from '#lib/components/guild/GuildList.svelte';
-	import VoicePresenceCard from '#lib/components/guild/VoicePresenceCard.svelte';
+	import HomeHero from '#lib/components/home/HomeHero.svelte';
 	import Alert from '#lib/components/ui/Alert.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { PageProps } from './$types';
@@ -14,13 +14,11 @@
 	<Alert message={locale.t(`errors.${data.errorCode}`)} />
 {/if}
 
-{#if data.guilds === null}
+{#if data.servers === null || data.user === null}
 	<LoginCard />
 {:else}
 	<div class="flex flex-col">
-		{#if data.voicePresence !== null}
-			<VoicePresenceCard presence={data.voicePresence} />
-		{/if}
-		<GuildList guilds={data.guilds} />
+		<HomeHero userName={data.user.displayName} presence={data.voicePresence} />
+		<GuildList guilds={data.servers} />
 	</div>
 {/if}

@@ -1,6 +1,7 @@
 import type { PageServerLoad } from './$types';
 import { getBot } from '#lib/server/bot/bots.ts';
 import { voiceChannelNameOf } from '#lib/server/discord/voice-view.ts';
+import { homeGuilds } from '#lib/server/web/home-guilds.ts';
 import { findVoicePresence } from '#lib/server/web/voice-presence.ts';
 import { ERROR_CODES } from '#lib/types/errors.ts';
 import { z } from 'zod';
@@ -11,14 +12,17 @@ export const load: PageServerLoad = async ({ url, locals, parent }) => {
 	const error = errorParamSchema.safeParse(url.searchParams.get('error'));
 	const { guilds } = await parent();
 	const userId = locals.session?.user.id;
+	const bot = getBot();
+	const servers =
+		guilds === null ? null : homeGuilds(guilds, (id) => bot.players.find(id)?.snapshot());
 	return {
 		errorCode: error.success ? error.data : null,
+		/** The shared servers with what is playing in each, those with music first. */
+		servers,
 		/** Where the user is connected now, to jump straight to that server. */
 		voicePresence:
-			guilds === null || userId === undefined
+			servers === null || userId === undefined
 				? null
-				: findVoicePresence(guilds, (guildId) =>
-						voiceChannelNameOf(getBot().client, guildId, userId)
-					)
+				: findVoicePresence(servers, (guildId) => voiceChannelNameOf(bot.client, guildId, userId))
 	};
 };

@@ -13,6 +13,11 @@
 		/** `primary` is the main control (play); `accent` stands out on artwork. */
 		variant?: 'plain' | 'primary' | 'accent';
 		size?: 'sm' | 'md' | 'lg';
+		/** Red on hover, for actions that end something, such as disconnecting the bot. */
+		danger?: boolean;
+		/** For a button that opens a panel: whether it is open, and the panel's id. */
+		expanded?: boolean;
+		controls?: string;
 	}
 
 	let {
@@ -22,7 +27,10 @@
 		active,
 		disabled = false,
 		variant = 'plain',
-		size = 'md'
+		size = 'md',
+		danger = false,
+		expanded,
+		controls
 	}: Props = $props();
 
 	const classes = $derived(
@@ -34,9 +42,11 @@
 				? 'bg-text text-bg hover:scale-105'
 				: variant === 'accent'
 					? 'bg-accent text-on-accent shadow-lg hover:scale-105 hover:bg-accent-hover'
-					: active === true
-						? 'text-accent hover:bg-surface-hover'
-						: 'text-text-muted hover:bg-surface-hover hover:text-text'
+					: danger
+						? 'text-text-muted hover:bg-danger/15 hover:text-danger'
+						: active === true
+							? 'text-accent hover:bg-surface-hover'
+							: 'text-text-muted hover:bg-surface-hover hover:text-text'
 		].join(' ')
 	);
 </script>
@@ -47,6 +57,8 @@
 	aria-label={label}
 	title={label}
 	aria-pressed={active}
+	aria-expanded={expanded}
+	aria-controls={controls}
 	{disabled}
 	{onclick}
 >

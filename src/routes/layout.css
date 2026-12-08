@@ -1,20 +1,24 @@
 @import 'tailwindcss';
 
 /* Design tokens. Components use these only; add a token instead of hardcoding a value. */
-@theme {
-	/* Discord's dark palette, with Spotify's green (the logo's) in place of Discord's blurple. */
-	--color-sidebar: #1e2124;
-	--color-bg: #282b30;
-	--color-surface: #36393e;
-	--color-surface-hover: #424549;
-	--color-border: #424549;
-	--color-text: #f2f3f5;
-	--color-text-muted: #b9bbbe;
-	--color-accent: #1db954;
-	--color-accent-hover: #1ed760;
-	--color-on-accent: #0b1f12;
-	--color-danger: oklch(0.68 0.19 25);
+@theme inline {
+	/* Colors come from the active theme (see "Color themes" below). `inline` makes utilities read
+	   the theme variables where they are used, so an element with its own `data-theme`, such as a
+	   swatch in the theme picker, shows that theme's colors. */
+	--color-sidebar: var(--theme-sidebar);
+	--color-bg: var(--theme-bg);
+	--color-surface: var(--theme-surface);
+	--color-surface-hover: var(--theme-surface-hover);
+	--color-border: var(--theme-border);
+	--color-text: var(--theme-text);
+	--color-text-muted: var(--theme-text-muted);
+	--color-accent: var(--theme-accent);
+	--color-accent-hover: var(--theme-accent-hover);
+	--color-on-accent: var(--theme-on-accent);
+	--color-danger: var(--theme-danger);
+}
 
+@theme {
 	/* Height of the bottom dock: the player bar and, beside it, the sidebar's profile, so their
 	   top borders line up. */
 	--spacing-dock: 6rem;
@@ -37,11 +41,92 @@
 	}
 }
 
+/* Color themes, named in `#lib/theme/themes.ts`. The server puts the chosen one on `<html>`. */
 @layer base {
-	html {
+	/* True black palette, keeping Spotify's signature green accent. The default. */
+	:root,
+	[data-theme='black'] {
+		--theme-sidebar: #050505;
+		--theme-bg: #000000;
+		--theme-surface: #0e0e0e;
+		--theme-surface-hover: #181818;
+		--theme-border: #1c1c1c;
+		--theme-text: #f5f5f5;
+		--theme-text-muted: #9a9a9a;
+		--theme-accent: #1db954;
+		--theme-accent-hover: #1ed760;
+		--theme-on-accent: #0b1f12;
+		--theme-danger: oklch(0.68 0.19 25);
 		color-scheme: dark;
 	}
 
+	/* Discord's dark palette, with Spotify's green (the logo's) in place of Discord's blurple. */
+	[data-theme='discord'] {
+		--theme-sidebar: #1e2124;
+		--theme-bg: #282b30;
+		--theme-surface: #36393e;
+		--theme-surface-hover: #424549;
+		--theme-border: #424549;
+		--theme-text: #f2f3f5;
+		--theme-text-muted: #b9bbbe;
+		--theme-accent: #1db954;
+		--theme-accent-hover: #1ed760;
+		--theme-on-accent: #0b1f12;
+		--theme-danger: oklch(0.68 0.19 25);
+		color-scheme: dark;
+	}
+
+	/* Light palette. The green and the red are darker than in the dark themes, to keep AA
+	   contrast on white. */
+	[data-theme='light'] {
+		--theme-sidebar: #f4f4f5;
+		--theme-bg: #ffffff;
+		--theme-surface: #f1f1f3;
+		--theme-surface-hover: #e6e6e9;
+		--theme-border: #e2e2e6;
+		--theme-text: #121214;
+		--theme-text-muted: #5c5c66;
+		--theme-accent: #15803d;
+		--theme-accent-hover: #166534;
+		--theme-on-accent: #ffffff;
+		--theme-danger: oklch(0.53 0.2 25);
+		color-scheme: light;
+	}
+
+	/* Deep violet with a lilac accent. */
+	[data-theme='lilac'] {
+		--theme-sidebar: #120d1c;
+		--theme-bg: #17111f;
+		--theme-surface: #221a2e;
+		--theme-surface-hover: #2d2340;
+		--theme-border: #2d2340;
+		--theme-text: #f4f0fa;
+		--theme-text-muted: #b3a8c4;
+		--theme-accent: #b48cf2;
+		--theme-accent-hover: #c4a3f7;
+		--theme-on-accent: #1d0f33;
+		--theme-danger: oklch(0.7 0.18 20);
+		color-scheme: dark;
+	}
+
+	/* Midnight blue with a sky accent. */
+	[data-theme='ocean'] {
+		--theme-sidebar: #0a1220;
+		--theme-bg: #0d1726;
+		--theme-surface: #142236;
+		--theme-surface-hover: #1c2d45;
+		--theme-border: #1c2d45;
+		--theme-text: #eef3fa;
+		--theme-text-muted: #9fb0c6;
+		--theme-accent: #38bdf8;
+		--theme-accent-hover: #5ccbfa;
+		--theme-on-accent: #04263a;
+		--theme-danger: oklch(0.7 0.18 20);
+		color-scheme: dark;
+	}
+}
+
+@layer base {
 	body {
 		@apply bg-bg font-sans text-text antialiased;
 	}

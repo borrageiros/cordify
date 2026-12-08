@@ -24,7 +24,8 @@ export const es: Dictionary = {
 		PLAYLIST_NOT_FOUND: 'Esa lista ya no existe.',
 		PLAYLIST_FULL: 'Una lista puede tener hasta {max} canciones.',
 		PLAYLIST_LIMIT: 'Puedes tener hasta {max} listas aquí.',
-		FAVORITES_FULL: 'Puedes tener hasta {max} canciones favoritas.'
+		FAVORITES_FULL: 'Puedes tener hasta {max} canciones favoritas.',
+		EQUALIZER_UNAVAILABLE: 'El servidor de música en uso tiene el ecualizador desactivado.'
 	},
 	commands: {
 		play: {
@@ -33,6 +34,7 @@ export const es: Dictionary = {
 		},
 		skip: { description: 'Salta la canción actual' },
 		stop: { description: 'Para la música y vacía la cola' },
+		leave: { description: 'Desconecta el bot del canal de voz y vacía la cola' },
 		queue: { description: 'Muestra la cola' },
 		pause: { description: 'Pausa la música' },
 		resume: { description: 'Reanuda la música' },
@@ -44,6 +46,10 @@ export const es: Dictionary = {
 		volume: {
 			description: 'Cambia el volumen',
 			level: { description: 'Volumen de 0 a 100' }
+		},
+		eq: {
+			description: 'Cambia el ecualizador',
+			preset: { description: 'Sonido que usar' }
 		},
 		loop: {
 			description: 'Repite la canción actual o toda la cola',
@@ -62,6 +68,25 @@ export const es: Dictionary = {
 		},
 		clear: { description: 'Quita todas las canciones pendientes, sin tocar la actual' }
 	},
+	equalizer: {
+		presets: {
+			flat: 'Plano',
+			bass: 'Más graves',
+			pop: 'Pop',
+			rock: 'Rock',
+			electronic: 'Electrónica',
+			classical: 'Clásica',
+			vocal: 'Voces'
+		},
+		custom: 'Personalizado',
+		bands: {
+			bass: 'Graves',
+			lowMid: 'Medios-graves',
+			mid: 'Medios',
+			highMid: 'Medios-agudos',
+			treble: 'Agudos'
+		}
+	},
 	web: {
 		login: {
 			button: 'Iniciar sesión con Discord'
@@ -70,15 +95,60 @@ export const es: Dictionary = {
 		guilds: {
 			title: 'Tus servidores',
 			empty: 'El bot todavía no está en ninguno de tus servidores.',
-			noIcon: 'Icono genérico de servidor'
+			noIcon: 'Icono genérico de servidor',
+			invite: 'Añadir a un servidor',
+			activity: {
+				playing: 'Sonando: {title}',
+				paused: 'En pausa: {title}',
+				silent: 'En silencio'
+			}
+		},
+		welcome: {
+			greeting: {
+				neutral: 'Hola, {name}',
+				morning: 'Buenos días, {name}',
+				afternoon: 'Buenas tardes, {name}',
+				evening: 'Buenas noches, {name}'
+			},
+			empty:
+				'El bot todavía no está en ninguno de tus servidores. Añádelo a uno para empezar a escuchar música en grupo.',
+			invite: 'Añadir el bot a un servidor'
 		},
 		presence: {
 			title: 'Ahora mismo estás en',
-			open: 'Abrir'
+			open: 'Abrir reproductor'
 		},
 		avatar: 'Avatar de {name}',
 		language: 'Idioma',
-		accountMenu: 'Cuenta e idioma',
+		theme: 'Tema',
+		themes: {
+			black: 'Negro',
+			discord: 'Discord',
+			light: 'Claro',
+			lilac: 'Lila',
+			ocean: 'Océano'
+		},
+		accountMenu: 'Cuenta, idioma y tema',
+		help: {
+			title: 'Comandos de Discord',
+			close: 'Cerrar los comandos',
+			rules: {
+				voice:
+					'Primero entra en un canal de voz. Si el bot ya está en uno, tiene que ser el mismo.',
+				remote: 'La web es un mando a distancia: la música suena en Discord.',
+				leave: 'El bot se va cuando su canal de voz se vacía, y la cola se borra.'
+			},
+			groups: {
+				playback: 'Reproducción',
+				navigation: 'Moverse entre canciones',
+				queue: 'Cola',
+				sound: 'Sonido'
+			},
+			aliases: 'También:',
+			copy: 'Copiar {command}',
+			copied: 'Copiado',
+			failed: 'No se ha podido copiar'
+		},
 		player: {
 			back: 'Volver a tus servidores',
 			nowPlaying: 'Sonando ahora',
@@ -92,10 +162,13 @@ export const es: Dictionary = {
 			next: 'Siguiente',
 			previous: 'Anterior',
 			stop: 'Detener',
+			leave: 'Desconectar el bot',
+			inVoiceChannel: 'En un canal de voz',
 			shuffle: 'Aleatorio',
 			loop: { off: 'Repetir: no', track: 'Repetir: canción', queue: 'Repetir: cola' },
 			seek: 'Posición de la canción',
 			volume: 'Volumen',
+			equalizer: 'Ecualizador',
 			queueToggle: 'Cola',
 			autoplay: 'Reproducción automática: seguir con canciones parecidas al acabar la cola',
 			autoplayRequester: 'Reproducción automática',
@@ -159,11 +232,13 @@ export const es: Dictionary = {
 	bot: {
 		skipped: '⏭️ Canción saltada.',
 		stopped: '⏹️ Música parada y cola vaciada.',
+		left: '👋 Bot desconectado del canal de voz y cola vaciada.',
 		paused: '⏸️ En pausa.',
 		resumed: '▶️ Reanudado.',
 		wentBack: '⏮️ Vuelta atrás.',
 		seeked: '⏩ Saltado a {position}.',
 		volumeSet: '🔊 Volumen al {volume}%.',
+		equalizerSet: '🎚️ Ecualizador: {preset}.',
 		loop: {
 			off: '➡️ Repetición desactivada.',
 			track: '🔂 Repitiendo la canción actual.',
@@ -201,7 +276,8 @@ export const es: Dictionary = {
 				track: 'Repitiendo la canción',
 				queue: 'Repitiendo la cola'
 			},
-			autoplayOn: 'Autoplay activado'
+			autoplayOn: 'Autoplay activado',
+			equalizer: 'EQ {preset}'
 		},
 		queue: {
 			title: 'Cola',

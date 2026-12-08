@@ -21,8 +21,12 @@ export function humansInChannel(guild: Guild, channelId: string): number {
 
 /** Name of the voice channel `userId` is in, in a guild the bot is in, or `null`. */
 export function voiceChannelNameOf(client: Client, guildId: string, userId: string): string | null {
-	const guild = client.guilds.cache.get(guildId);
-	const channelId = guild?.voiceStates.cache.get(userId)?.channelId ?? null;
-	if (guild === undefined || channelId === null) return null;
-	return guild.channels.cache.get(channelId)?.name ?? null;
+	const channelId =
+		client.guilds.cache.get(guildId)?.voiceStates.cache.get(userId)?.channelId ?? null;
+	return channelId === null ? null : channelName(client, guildId, channelId);
+}
+
+/** Name of a channel of a guild the bot is in, from the gateway cache, or `null`. */
+export function channelName(client: Client, guildId: string, channelId: string): string | null {
+	return client.guilds.cache.get(guildId)?.channels.cache.get(channelId)?.name ?? null;
 }

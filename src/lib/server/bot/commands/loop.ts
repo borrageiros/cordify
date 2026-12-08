@@ -1,5 +1,5 @@
 import { AppError } from '#lib/server/errors.ts';
-import { OPTIONS } from './definitions.ts';
+import { OPTIONS } from '#lib/types/commands.ts';
 import { playerCommand } from './player-command.ts';
 import { loopModeSchema } from '#lib/types/player.ts';
 

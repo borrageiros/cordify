@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import GuildHeader from './GuildHeader.svelte';
@@ -7,6 +8,7 @@
 	import PlayerBar from '#lib/components/player/PlayerBar.svelte';
 	import SearchBar from '#lib/components/player/SearchBar.svelte';
 	import { getPlayer } from '#lib/components/player/player-connection.svelte.ts';
+	import { getHelp } from '#lib/components/help/help-state.svelte.ts';
 	import PlaylistPicker from '#lib/components/library/PlaylistPicker.svelte';
 	import { getLibrary } from '#lib/components/library/library-state.svelte.ts';
 	import Alert from '#lib/components/ui/Alert.svelte';
@@ -26,7 +28,16 @@
 	const locale = getLocale();
 	const player = getPlayer();
 	const library = getLibrary();
+	const help = getHelp();
 	let queueOpen = $state(false);
+	let middle: HTMLDivElement | undefined = $state();
+
+	// The middle column scrolls on its own, not the window, so SvelteKit's scroll reset on
+	// navigation does not reach it: without this, a new search keeps the previous one's offset.
+	afterNavigate(() => {
+		middle?.scrollTo({ top: 0 });
+	});
+
 	/** The player while a track is loaded. The queue and the player bar only show then. */
 	const loaded = $derived.by(() => {
 		const snapshot = player.snapshot;
@@ -46,6 +57,7 @@
      the layout by a negative margin) for card hovers that bleed past the content edge. -->
 <div class="flex min-h-0 flex-1 gap-6">
 	<div
+		bind:this={middle}
 		class="-mx-3 flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-3 pb-8"
 	>
 		<!-- Stays at the top while the page scrolls; the background hides what passes under it. -->
@@ -55,6 +67,11 @@
 				backHref={resolve('/')}
 				libraryHref={resolve('/guilds/[guildId=snowflake]/library', { guildId: guild.id })}
 				connected={player.connected}
+				voice={player.snapshot === null ? null : { channelName: player.voiceChannelName }}
+				onhelp={help.open}
+				onleave={() => {
+					act({ type: 'leave' });
+				}}
 			/>
 			<SearchBar
 				action={resolve('/guilds/[guildId=snowflake]/search', { guildId: guild.id })}

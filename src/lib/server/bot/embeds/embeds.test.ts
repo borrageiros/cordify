@@ -6,6 +6,7 @@ import { playlistQueuedEmbed, queuedEmbed, waitUntilMs } from './queued-embeds.t
 import { EMBED_COLORS } from './embed-style.ts';
 import { t } from './test-helpers.ts';
 import { entry, snapshot } from '#lib/server/player/test-helpers.ts';
+import { FLAT_EQUALIZER, PRESET_LEVELS } from '#lib/types/equalizer.ts';
 import { AUTOPLAY_REQUESTER } from '#lib/types/player.ts';
 
 const linked = { uri: 'https://example.com/a', artworkUrl: 'https://example.com/a.jpg' };
@@ -47,6 +48,14 @@ describe('nowPlayingEmbed', () => {
 		expect(data.author?.name).toContain('Paused');
 		expect(data.footer?.text).toContain('Autoplay on');
 		expect(data.fields?.[1]?.value).toBe('Nothing queued');
+	});
+
+	it('shows the equalizer unless it is flat, naming its preset or calling it custom', () => {
+		const footer = (equalizer: typeof FLAT_EQUALIZER) =>
+			nowPlayingEmbed(snapshot('now', [], { equalizer }), t).toJSON().footer?.text;
+		expect(footer(FLAT_EQUALIZER)).not.toContain('EQ');
+		expect(footer(PRESET_LEVELS.rock)).toContain('EQ Rock');
+		expect(footer({ ...FLAT_EQUALIZER, mid: 2 })).toContain('EQ Custom');
 	});
 
 	it('marks tracks that autoplay added', () => {

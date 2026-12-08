@@ -1,6 +1,8 @@
 import type { CommandHandler } from '../command-context.ts';
 import { clear } from './clear.ts';
-import type { CommandName } from './definitions.ts';
+import type { CommandName } from '#lib/types/commands.ts';
+import { eq } from './eq.ts';
+import { leave } from './leave.ts';
 import { loop } from './loop.ts';
 import { move } from './move.ts';
 import { pause } from './pause.ts';
@@ -20,12 +22,14 @@ export const COMMAND_HANDLERS: Readonly<Record<CommandName, CommandHandler>> = {
 	play,
 	skip,
 	stop,
+	leave,
 	queue,
 	pause,
 	resume,
 	previous,
 	seek,
 	volume,
+	eq,
 	loop,
 	shuffle,
 	move,

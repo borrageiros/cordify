@@ -34,14 +34,18 @@ Play music in your voice channels and control it from Discord or from the browse
 
 The usual player controls: ▶️ play, ⏸️ pause, ⏭️ skip, ⏮️ previous, ⏩ seek, 🔊 volume, 🔀 shuffle, 🔁 loop (track and queue), and queue management (add, remove, reorder, clear).
 
-On the web, each server has:
+On the web, the start page greets you, takes you straight to the server whose voice channel you are in, and shows what is playing in each of your servers. Each server has:
 
 - 🏡 **A home page** with recent plays and the month's most played songs in that server, from Discord or the web.
 - 🔍 **Search** with a results page. The play button starts a song when nothing is playing and queues it otherwise; you can also play it next. Playlist links can be played or queued whole.
 - 📚 **A library**: your ♥ liked songs and personal playlists, usable in every server, plus the server's shared playlists, which anyone in it can edit.
 - 💡 **Recommendations** based on what was played recently in the server: YouTube mixes, or Spotify recommendations on nodes that support them.
+- 🎚️ **An equalizer** in the player bar: presets, or five bands (bass to treble) set by hand. It lasts until the bot leaves, like the volume.
 - 🎲 **Autoplay**, switched per server from the player bar: when the queue ends, the bot keeps playing similar songs.
 - 📋 **The queue** beside the page (or in a drawer on small screens). Drag songs to reorder them, or play any of them right away.
+- ❔ **The Discord commands**, with their aliases and options, from the profile menu or the **?** in a server's header.
+
+From the profile menu you can also pick a **color theme**: black (the default), Discord, light, lilac or ocean. Your browser remembers it.
 
 ## 💬 Discord commands
 
@@ -53,8 +57,10 @@ On the web, each server has:
 | `/pause`             | `/pausar`            | Pause the music.                                                                 |
 | `/resume`            | `/reanudar`          | Resume the music.                                                                |
 | `/stop`              | `/detener`           | Stop the music and clear the queue.                                              |
+| `/leave`             | `/dc`, `/salir`      | Disconnect the bot from the voice channel and clear the queue.                   |
 | `/seek <position>`   | `/ir-a`              | Jump to a time in the current song (`1:30` or `90`).                             |
 | `/volume <level>`    | `/vol`, `/volumen`   | Set the volume (0–100).                                                          |
+| `/eq <preset>`       | `/ecualizador`       | Pick an equalizer preset: flat, bass boost, pop, rock, electronic, classical...  |
 | `/loop <mode>`       | `/repetir`           | Repeat nothing, the current song or the whole queue.                             |
 | `/queue`             | `/q`, `/cola`        | Show the queue (only to you).                                                    |
 | `/shuffle`           | `/mezclar`           | Shuffle the queue.                                                               |
@@ -73,6 +79,8 @@ Replies are embeds. A `/play` that starts the music replies with the server's **
 - a link to the server's page on the web, when `PUBLIC_URL` is set.
 
 The panel is **a single message edited in place** as the music changes, so it never posts (or notifies) once per song. Using the buttons of an older panel makes that one the panel.
+
+The bot **leaves no trace in the channel**: the panel is deleted when the music ends (the queue runs out, `/stop`, or the bot leaves; pausing keeps it), and the replies to commands ("⏭️ Skipped", "added to the queue"...) disappear after a few seconds. Errors are only visible to whoever ran the command.
 
 ## 🌍 Languages
 
@@ -99,6 +107,8 @@ https://discord.com/oauth2/authorize?client_id=YOUR_CLIENT_ID&scope=bot%20applic
 ```
 
 It asks for what the bot uses: view channels, send messages, embed links, connect and speak.
+
+Once the web is running, the **+** at the end of every server list (`/invite`) opens this same link, to add the bot to more servers.
 
 ### 2. Configure it
 

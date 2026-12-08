@@ -9,6 +9,7 @@ import {
 	trackLine,
 	type Translate
 } from './embed-style.ts';
+import { presetOf } from '#lib/types/equalizer.ts';
 import type { PlayerSnapshot } from '#lib/types/player.ts';
 import { formatDuration } from '#lib/utils/format-duration.ts';
 
@@ -64,6 +65,11 @@ function settingsLine(snapshot: PlayerSnapshot, t: Translate): string {
 		t(`bot.panel.loop.${snapshot.loop}`),
 		t('bot.panel.volume', { volume: snapshot.volume })
 	];
+	const preset = presetOf(snapshot.equalizer);
+	if (preset !== 'flat') {
+		const name = preset === null ? t('equalizer.custom') : t(`equalizer.presets.${preset}`);
+		parts.push(t('bot.panel.equalizer', { preset: name }));
+	}
 	if (snapshot.autoplay) parts.push(t('bot.panel.autoplayOn'));
 	return parts.join(' · ');
 }

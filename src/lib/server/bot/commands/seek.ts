@@ -1,5 +1,5 @@
 import { AppError } from '#lib/server/errors.ts';
-import { OPTIONS } from './definitions.ts';
+import { OPTIONS } from '#lib/types/commands.ts';
 import { playerCommand } from './player-command.ts';
 import { formatDuration } from '#lib/utils/format-duration.ts';
 import { parseTimestamp } from '#lib/utils/parse-timestamp.ts';

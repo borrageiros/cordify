@@ -2,6 +2,7 @@
 	import LocaleFlag from './LocaleFlag.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
+	import MenuHeading from '#lib/components/ui/MenuHeading.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import { LOCALE_NAMES, LOCALES, type Locale } from '#lib/i18n/locales.ts';
 
@@ -15,9 +16,7 @@
 </script>
 
 <!-- One row per language, with its flag; the current one is checked. -->
-<p class="px-3 pt-1 text-xs font-semibold tracking-widest text-text-muted uppercase">
-	{locale.t('web.language')}
-</p>
+<MenuHeading>{locale.t('web.language')}</MenuHeading>
 {#each LOCALES as code (code)}
 	<Button
 		variant="row"

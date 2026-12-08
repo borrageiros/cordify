@@ -68,4 +68,14 @@ describe('runPlayerAction', () => {
 
 		expect(snapshot()).toMatchObject({ volume: 40, loop: 'queue', status: 'paused', upcoming: [] });
 	});
+
+	it('leaves the voice channel, destroying the player and its queue', async () => {
+		const { catalog, run, snapshot } = setup();
+		await run({ type: 'enqueue', trackIds: [catalog.issue(track('a')).id], position: 'last' });
+
+		await run({ type: 'leave' });
+
+		expect(snapshot()).toBeUndefined();
+		await expect(run({ type: 'leave' })).rejects.toMatchObject({ code: 'NOTHING_PLAYING' });
+	});
 });

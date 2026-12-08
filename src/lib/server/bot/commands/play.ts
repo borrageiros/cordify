@@ -1,16 +1,17 @@
 import { requireVoiceAccess } from '#lib/server/access/voice-access.ts';
 import type { CommandHandler } from '../command-context.ts';
 import { playlistQueuedEmbed, queuedEmbed, waitUntilMs } from '../embeds/queued-embeds.ts';
-import { OPTIONS } from './definitions.ts';
+import { deleteLater, QUEUED_LIFETIME_MS } from '../transient-message.ts';
+import { OPTIONS } from '#lib/types/commands.ts';
 
 /**
  * `/play <query>`: joins the caller's channel if needed and queues the first result, or a whole
  * playlist. When playback starts, the reply is the guild's now-playing panel; otherwise it says
- * where the tracks went.
+ * where the tracks went, for `QUEUED_LIFETIME_MS`.
  */
 export const play: CommandHandler = async (
 	interaction,
-	{ players, voice, panels, brandIconUrl, t }
+	{ players, voice, panels, brandIconUrl, t, log }
 ) => {
 	const { guildId } = interaction;
 	const voiceChannelId = requireVoiceAccess(
@@ -46,4 +47,5 @@ export const play: CommandHandler = async (
 					brandIconUrl
 				);
 	await interaction.editReply({ embeds: [embed] });
+	deleteLater(() => interaction.deleteReply(), QUEUED_LIFETIME_MS, log, { guildId });
 };

@@ -1,11 +1,14 @@
 <script lang="ts">
+	import EqualizerPanel from './EqualizerPanel.svelte';
 	import PlayerControls from './PlayerControls.svelte';
 	import ProgressBar from './ProgressBar.svelte';
 	import TrackSummary from './TrackSummary.svelte';
 	import VolumeControl from './VolumeControl.svelte';
 	import LikeButton from '#lib/components/library/LikeButton.svelte';
+	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
+	import type { Equalizer } from '#lib/types/equalizer.ts';
 	import type { PlayerAction } from '#lib/types/player-actions.ts';
 	import type { PlayerSnapshot, QueueEntry } from '#lib/types/player.ts';
 
@@ -59,6 +62,22 @@
 		<div class="xl:hidden">
 			<IconButton icon="queue" label={locale.t('web.player.queueToggle')} onclick={onqueue} />
 		</div>
+		<Dropdown icon="equalizer" label={locale.t('web.player.equalizer')} placement="up" wide>
+			<EqualizerPanel
+				equalizer={snapshot.equalizer}
+				onchange={(equalizer: Equalizer) => {
+					onaction({ type: 'equalizer', equalizer });
+				}}
+			/>
+		</Dropdown>
+		<IconButton
+			icon="power"
+			label={locale.t('web.player.leave')}
+			danger
+			onclick={() => {
+				onaction({ type: 'leave' });
+			}}
+		/>
 		<div class="hidden md:block">
 			<VolumeControl
 				volume={snapshot.volume}

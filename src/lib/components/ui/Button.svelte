@@ -8,6 +8,8 @@
 		variant?: 'primary' | 'ghost' | 'row';
 		/** Renders a link styled as a button. Pass it through `resolve()` from `$app/paths`. */
 		href?: ResolvedPathname;
+		/** Opens the link in a new tab, for a page outside the app, such as Discord's. */
+		opensInNewTab?: boolean;
 		type?: 'button' | 'submit';
 		onclick?: () => void;
 		/** Red on hover, for actions that end something, such as signing out. */
@@ -23,6 +25,7 @@
 		children,
 		variant = 'primary',
 		href,
+		opensInNewTab = false,
 		type = 'button',
 		onclick,
 		danger = false,
@@ -57,7 +60,14 @@
 {#if href !== undefined}
 	<!-- The type of `href` already requires a resolved path. -->
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -->
-	<a {href} class={classes}>{@render children()}</a>
+	<a
+		{href}
+		class={classes}
+		target={opensInNewTab ? '_blank' : undefined}
+		rel={opensInNewTab ? 'noopener noreferrer' : undefined}
+	>
+		{@render children()}
+	</a>
 {:else}
 	<button
 		{type}

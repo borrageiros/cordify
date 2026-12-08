@@ -35,6 +35,7 @@ The library has its own queue and autoplay logic. It is configured (`lavalink-ma
 
 ## Boundaries
 
-- `lavalink/` exposes a small API to `player/` (search, play, stop, seek, set volume...). The rest of the app never uses `lavalink-client` directly.
+- `lavalink/` exposes a small API to `player/` (search, play, stop, seek, set volume, set equalizer...). The rest of the app never uses `lavalink-client` directly.
+- The equalizer is the app's five bands (`#lib/types/equalizer.ts`), turned into Lavalink's fifteen by `equalizer-bands.ts`. Nodes can turn filters off: a node whose `/v4/info` does not list `equalizer` refuses it with `EQUALIZER_UNAVAILABLE`.
 - Node passwords are secrets: never log them and never send them to the client.
 - Public nodes are untrusted. Track URLs from them (`uri`, `artworkUrl`) go through `webUrlOrNull` when mapped, so only http(s) URLs reach links and images on the web.

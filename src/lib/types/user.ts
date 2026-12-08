@@ -14,8 +14,11 @@ export interface GuildSummary {
 	readonly iconUrl: string | null;
 }
 
-/** The voice channel the user is in, in a guild they share with the bot. */
-export interface VoicePresence {
-	readonly guild: GuildSummary;
+/**
+ * The voice channel the user is in, in a guild they share with the bot. `G` lets a page carry
+ * more about that guild, such as what is playing there.
+ */
+export interface VoicePresence<G extends GuildSummary = GuildSummary> {
+	readonly guild: G;
 	readonly channelName: string;
 }

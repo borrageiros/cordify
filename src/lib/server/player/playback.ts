@@ -5,16 +5,19 @@
 import { AppError } from '../errors.ts';
 import type { AudioBackend } from './audio-backend.ts';
 import { PositionClock } from './position-clock.ts';
+import { FLAT_EQUALIZER, type Equalizer } from '#lib/types/equalizer.ts';
 import { MAX_VOLUME, type PlayerStatus, type Track } from '#lib/types/player.ts';
 
-/** Volume of a new player: half of `MAX_VOLUME`, so joining a channel is never too loud. */
-export const DEFAULT_VOLUME = MAX_VOLUME / 2;
+/** Volume of a new player, in percent: low, so joining a channel is never too loud. */
+export const DEFAULT_VOLUME = 20;
 
 export class Playback {
 	readonly #backend: AudioBackend;
 	readonly #clock = new PositionClock();
 	#status: PlayerStatus = 'idle';
 	#volume = DEFAULT_VOLUME;
+	/** Flat on a new player: the equalizer lasts as long as the player, like the volume. */
+	#equalizer: Equalizer = FLAT_EQUALIZER;
 	#playId = 0;
 
 	constructor(backend: AudioBackend) {
@@ -27,6 +30,10 @@ export class Playback {
 
 	get volume(): number {
 		return this.#volume;
+	}
+
+	get equalizer(): Equalizer {
+		return this.#equalizer;
 	}
 
 	/** Whether `playId` is the current playback, to discard late backend events. */
@@ -90,6 +97,12 @@ export class Playback {
 		const clamped = Math.min(Math.max(Math.round(volume), 0), MAX_VOLUME);
 		await this.#backend.setVolume(clamped);
 		this.#volume = clamped;
+	}
+
+	/** Applies the equalizer. On failure the previous one stays, and the error is thrown. */
+	async setEqualizer(equalizer: Equalizer): Promise<void> {
+		await this.#backend.setEqualizer(equalizer);
+		this.#equalizer = equalizer;
 	}
 
 	/** Syncs the position with the backend's report for playback `playId`. */

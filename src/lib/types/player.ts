@@ -1,5 +1,6 @@
 /** Player data shared by the server and the client. The client validates SSE payloads with these schemas. */
 import { z } from 'zod';
+import { equalizerSchema } from './equalizer.ts';
 
 /** Highest volume, in percent. Lavalink allows more, but it distorts. */
 export const MAX_VOLUME = 100;
@@ -67,6 +68,7 @@ export const playerSnapshotSchema = z.object({
 	hasPrevious: z.boolean(),
 	loop: loopModeSchema,
 	volume: z.number().int().min(0).max(MAX_VOLUME),
+	equalizer: equalizerSchema,
 	/** Whether the guild keeps playing related tracks when the queue runs out. */
 	autoplay: z.boolean()
 });

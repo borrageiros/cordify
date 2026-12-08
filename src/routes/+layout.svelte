@@ -4,17 +4,23 @@
 	import { asset } from '$app/paths';
 	import { APP_NAME } from '#lib/brand.ts';
 	import { page } from '$app/state';
+	import { HelpState, setHelp } from '#lib/components/help/help-state.svelte.ts';
 	import AppShell from '#lib/components/layout/AppShell.svelte';
 	import { LibraryState, setLibrary } from '#lib/components/library/library-state.svelte.ts';
 	import { LocaleState, setLocale } from '#lib/i18n/locale-state.svelte.ts';
+	import { setTheme, ThemeState } from '#lib/theme/theme-state.svelte.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
-	// The initial locale only seeds the state; later changes come from the user, not from data.
+	// The initial locale and theme only seed the state; later changes come from the user, not
+	// from data.
 	// svelte-ignore state_referenced_locally
 	const locale = setLocale(new LocaleState(data.serverLocale));
+	// svelte-ignore state_referenced_locally
+	setTheme(new ThemeState(data.theme));
 	setLibrary(new LibraryState());
+	setHelp(new HelpState());
 
 	onMount(() => {
 		locale.detect();

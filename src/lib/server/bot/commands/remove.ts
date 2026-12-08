@@ -1,5 +1,5 @@
 import { escapeMarkdown } from 'discord.js';
-import { OPTIONS } from './definitions.ts';
+import { OPTIONS } from '#lib/types/commands.ts';
 import { playerCommand } from './player-command.ts';
 import { upcomingAt } from './queue-position.ts';
 

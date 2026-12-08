@@ -3,6 +3,7 @@ import { createLogger } from '../logger.ts';
 import { GuildPlayer, RESTART_THRESHOLD_MS, type PlayerEvent } from './guild-player.ts';
 import { DEFAULT_VOLUME } from './playback.ts';
 import { fakeBackend, requester, track, type FakeBackend } from './test-helpers.ts';
+import { FLAT_EQUALIZER, PRESET_LEVELS } from '#lib/types/equalizer.ts';
 
 const silentLogger = createLogger('error', () => undefined);
 
@@ -241,6 +242,24 @@ describe('GuildPlayer', () => {
 			await player.setVolume(80);
 			await player.skip();
 			expect(backend.play).toHaveBeenLastCalledWith(expect.anything(), expect.any(Number), 80);
+		});
+
+		it('starts flat, and applies and shows a new equalizer', async () => {
+			const { player, backend } = createPlayer();
+			expect(player.snapshot().equalizer).toEqual(FLAT_EQUALIZER);
+
+			await player.setEqualizer(PRESET_LEVELS.rock);
+			expect(backend.setEqualizer).toHaveBeenCalledWith(PRESET_LEVELS.rock);
+			expect(player.snapshot().equalizer).toEqual(PRESET_LEVELS.rock);
+		});
+
+		it('keeps the previous equalizer when the backend refuses a new one', async () => {
+			const { player, backend } = createPlayer();
+			await player.setEqualizer(PRESET_LEVELS.pop);
+			backend.setEqualizer.mockRejectedValueOnce(new Error('filter disabled'));
+
+			await expect(player.setEqualizer(PRESET_LEVELS.bass)).rejects.toThrow('filter disabled');
+			expect(player.snapshot().equalizer).toEqual(PRESET_LEVELS.pop);
 		});
 
 		it('clamps the volume to 0..100', async () => {

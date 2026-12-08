@@ -20,6 +20,7 @@ import {
 	type Requester,
 	type Track
 } from '#lib/types/player.ts';
+import type { Equalizer } from '#lib/types/equalizer.ts';
 import { createSerialRunner } from '#lib/utils/serial-runner.ts';
 
 /** Past this position, "previous" restarts the current track instead of going back. */
@@ -89,6 +90,7 @@ export class GuildPlayer {
 			hasPrevious: this.#queue.history.length > 0,
 			loop: this.#queue.loop,
 			volume: this.#playback.volume,
+			equalizer: this.#playback.equalizer,
 			autoplay: this.#autoplay.isEnabled(this.guildId)
 		};
 	}
@@ -162,6 +164,10 @@ export class GuildPlayer {
 
 	setVolume(volume: number): Promise<void> {
 		return this.#run(() => this.#playback.setVolume(volume));
+	}
+
+	setEqualizer(equalizer: Equalizer): Promise<void> {
+		return this.#run(() => this.#playback.setEqualizer(equalizer));
 	}
 
 	setLoop(loop: LoopMode): Promise<void> {

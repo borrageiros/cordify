@@ -19,6 +19,8 @@ const TICK_MS = 250;
  */
 export class PlayerConnection {
 	snapshot: PlayerSnapshot | null = $state(null);
+	/** Name of the bot's voice channel while it is in one, when the server knows it. */
+	voiceChannelName: string | null = $state(null);
 	/** Whether the SSE stream is open. The browser reconnects on its own when it drops. */
 	connected = $state(false);
 	error: WebError | null = $state(null);
@@ -92,6 +94,7 @@ export class PlayerConnection {
 			return;
 		}
 		this.snapshot = event.data.snapshot;
+		this.voiceChannelName = event.data.voiceChannelName;
 		this.#receivedAt = Date.now();
 		this.#now = this.#receivedAt;
 	}

@@ -1,12 +1,16 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import GuildActivityStatus from './GuildActivityStatus.svelte';
+	import Artwork from '#lib/components/ui/Artwork.svelte';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
+	import Button from '#lib/components/ui/Button.svelte';
 	import Icon from '#lib/components/ui/Icon.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
+	import type { HomeGuild } from '#lib/types/home.ts';
 	import type { VoicePresence } from '#lib/types/user.ts';
 
 	interface Props {
-		presence: VoicePresence;
+		presence: VoicePresence<HomeGuild>;
 	}
 
 	let { presence }: Props = $props();
@@ -14,31 +18,37 @@
 	const { guild } = $derived(presence);
 </script>
 
-<!-- A shortcut to the server whose voice channel the user is in right now. -->
-<section class="flex flex-col gap-3 pt-8">
-	<h2 class="text-sm font-semibold tracking-widest text-text-muted uppercase">
-		{locale.t('web.presence.title')}
-	</h2>
-	<a
-		href={resolve('/guilds/[guildId=snowflake]', { guildId: guild.id })}
-		class="group flex items-center gap-4 rounded-card bg-surface p-4 ring-1 ring-accent/40 transition-colors hover:bg-surface-hover focus-visible:outline-2 focus-visible:outline-accent"
-	>
-		<Avatar
-			src={guild.iconUrl}
-			alt={guild.iconUrl === null ? locale.t('web.guilds.noIcon') : guild.name}
-			fallback={guild.name.charAt(0)}
-			size="lg"
-			shape="rounded"
-		/>
-		<span class="flex min-w-0 flex-1 flex-col gap-1">
-			<span class="truncate font-semibold">{guild.name}</span>
-			<span class="flex items-center gap-1.5 text-sm text-accent">
+<!-- A shortcut to the server whose voice channel the user is in right now: the cover of what
+     plays there (or the server's icon), and a button to open its player. -->
+<section
+	aria-label={locale.t('web.presence.title')}
+	class="flex flex-col gap-4 rounded-card bg-surface/60 p-4 sm:flex-row sm:items-center sm:p-5"
+>
+	<div class="flex min-w-0 flex-1 items-center gap-4">
+		{#if guild.activity.kind === 'silent'}
+			<Avatar
+				src={guild.iconUrl}
+				alt={guild.iconUrl === null ? locale.t('web.guilds.noIcon') : guild.name}
+				fallback={guild.name.charAt(0)}
+				size="lg"
+				shape="rounded"
+			/>
+		{:else}
+			<Artwork src={guild.activity.artworkUrl} alt={guild.activity.title} size="md" />
+		{/if}
+		<div class="flex min-w-0 flex-col gap-1">
+			<p class="text-xs font-semibold tracking-widest text-text-muted uppercase">
+				{locale.t('web.presence.title')}
+			</p>
+			<p class="truncate text-lg font-bold">{guild.name}</p>
+			<p class="flex min-w-0 items-center gap-1.5 text-sm text-text-muted">
 				<Icon name="volume" size="sm" />
 				<span class="truncate">{presence.channelName}</span>
-			</span>
-		</span>
-		<span class="shrink-0 text-sm font-semibold text-text-muted group-hover:text-text">
-			{locale.t('web.presence.open')}
-		</span>
-	</a>
+			</p>
+			<GuildActivityStatus activity={guild.activity} />
+		</div>
+	</div>
+	<Button href={resolve('/guilds/[guildId=snowflake]', { guildId: guild.id })}>
+		{locale.t('web.presence.open')}
+	</Button>
 </section>

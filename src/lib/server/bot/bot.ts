@@ -62,7 +62,11 @@ export function createBot(options: BotOptions): Bot {
 	const autoplay = new RecommendedAutoplay(options.settings, recommender);
 	const players = new PlayerService(options.registry, provider, log, autoplay);
 
-	const announcer = new TrackFailureAnnouncer(options.registry, createChannelAnnounce(client), log);
+	const announcer = new TrackFailureAnnouncer(
+		options.registry,
+		createChannelAnnounce(client, log),
+		log
+	);
 	const brandIconUrl =
 		options.publicUrl === undefined ? null : `${options.publicUrl}${BRAND_ICON_PATH}`;
 	// The panel is read by the whole channel, so it uses the guild's language.

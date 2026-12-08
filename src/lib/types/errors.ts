@@ -26,7 +26,8 @@ export const ERROR_CODES = [
 	'PLAYLIST_NOT_FOUND',
 	'PLAYLIST_FULL',
 	'PLAYLIST_LIMIT',
-	'FAVORITES_FULL'
+	'FAVORITES_FULL',
+	'EQUALIZER_UNAVAILABLE'
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

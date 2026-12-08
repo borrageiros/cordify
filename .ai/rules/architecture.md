@@ -15,6 +15,7 @@ src/
       ui/                 # generic primitives (Button, Slider, Icon...)
       <feature>/          # feature components (player/, queue/, guild/...)
     i18n/                 # dictionaries and locale handling
+    theme/                # color theme names and the client's theme state
     types/                # types shared by client and server (DTOs, events)
     utils/                # pure, framework-free helpers
     server/               # server-only (enforced by SvelteKit)
@@ -106,7 +107,7 @@ There are no roles: anyone who passes these checks can control everything. These
 
 Server to client updates use SSE. Client to server actions use regular requests (form actions or endpoints) that go through the same `access/` and `player/` path as Discord commands.
 
-- `GET /guilds/[guildId]/events` streams `GuildEvent`s (`#lib/types/realtime.ts`): the full player snapshot after every change (`null` when there is no player) and failed tracks. A new subscriber gets the current state first. `GuildEventHub` watches every player the registry creates.
+- `GET /guilds/[guildId]/events` streams `GuildEvent`s (`#lib/types/realtime.ts`): the full player snapshot after every change (`null` when there is no player), with the name of the bot's voice channel (the hub gets it from the gateway cache), and failed tracks. A new subscriber gets the current state first. `GuildEventHub` watches every player the registry creates.
 - Each guild's pages share one connection (`PlayerScope`, read with `getPlayer()`), created by the guild layout and re-created when the guild changes. Pages that show history depend on `GUILD_HISTORY_DEPENDENCY`, which the scope invalidates when a new track starts.
 - The library has its own endpoint, `POST /guilds/[guildId]/library/actions` (`LibraryAction`, `#lib/types/library.ts`). Tracks are named by `TrackRef`: a catalog id, or the entry id of a track in the guild's queue. Personal playlists and favorites belong to the user; guild playlists to the guild, editable by any member, and only visible from that guild's pages. Access is checked in `library/playlist-access.ts`; a playlist the user may not see is reported as not found.
 - The guild layout loads the library view (`page.data.library`, typed in `App.PageData`) and depends on `LIBRARY_DEPENDENCY`; the root `LibraryState` (`getLibrary()`) reads it, so the sidebar can show it, and invalidates it after each change.

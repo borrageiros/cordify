@@ -9,7 +9,9 @@ const silentLogger = createLogger('error', () => undefined);
 
 function setup(): { registry: PlayerRegistry; hub: GuildEventHub } {
 	const registry = new PlayerRegistry(silentLogger);
-	return { registry, hub: new GuildEventHub(registry, silentLogger) };
+	const channelName = (_guildId: string, channelId: string) =>
+		channelId === 'voice' ? 'General' : null;
+	return { registry, hub: new GuildEventHub(registry, silentLogger, channelName) };
 }
 
 function createPlayer(registry: PlayerRegistry, guildId = 'g') {
@@ -28,7 +30,7 @@ describe('GuildEventHub', () => {
 
 		const { events } = record(hub);
 
-		expect(events).toEqual([{ type: 'state', snapshot: null }]);
+		expect(events).toEqual([{ type: 'state', snapshot: null, voiceChannelName: null }]);
 	});
 
 	it('sends the current state right away when the guild has a player', () => {
@@ -39,6 +41,15 @@ describe('GuildEventHub', () => {
 
 		expect(events).toHaveLength(1);
 		expect(events[0]).toMatchObject({ type: 'state', snapshot: { guildId: 'g' } });
+	});
+
+	it("names the bot's voice channel, or sends null when it is not known", () => {
+		const { registry, hub } = setup();
+		createPlayer(registry);
+		registry.create({ guildId: 'other', voiceChannelId: 'unknown', backend: fakeBackend() });
+
+		expect(record(hub).events[0]).toMatchObject({ voiceChannelName: 'General' });
+		expect(record(hub, 'other').events[0]).toMatchObject({ voiceChannelName: null });
 	});
 
 	it('follows players created after subscribing', async () => {
@@ -70,7 +81,7 @@ describe('GuildEventHub', () => {
 
 		await registry.destroy('g');
 
-		expect(events.at(-1)).toEqual({ type: 'state', snapshot: null });
+		expect(events.at(-1)).toEqual({ type: 'state', snapshot: null, voiceChannelName: null });
 	});
 
 	it('only sends events of the subscribed guild', async () => {
@@ -79,7 +90,7 @@ describe('GuildEventHub', () => {
 
 		await createPlayer(registry).enqueue([track('a')], requester);
 
-		expect(events).toEqual([{ type: 'state', snapshot: null }]);
+		expect(events).toEqual([{ type: 'state', snapshot: null, voiceChannelName: null }]);
 	});
 
 	it('stops sending after unsubscribing', async () => {

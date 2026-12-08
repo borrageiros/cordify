@@ -22,7 +22,8 @@ export const en = {
 		PLAYLIST_NOT_FOUND: 'That playlist does not exist anymore.',
 		PLAYLIST_FULL: 'A playlist can hold up to {max} songs.',
 		PLAYLIST_LIMIT: 'You can have up to {max} playlists here.',
-		FAVORITES_FULL: 'You can have up to {max} favorite songs.'
+		FAVORITES_FULL: 'You can have up to {max} favorite songs.',
+		EQUALIZER_UNAVAILABLE: 'The music server in use has the equalizer turned off.'
 	},
 	commands: {
 		play: {
@@ -31,6 +32,7 @@ export const en = {
 		},
 		skip: { description: 'Skip the current song' },
 		stop: { description: 'Stop the music and clear the queue' },
+		leave: { description: 'Disconnect the bot from the voice channel and clear the queue' },
 		queue: { description: 'Show the queue' },
 		pause: { description: 'Pause the music' },
 		resume: { description: 'Resume the music' },
@@ -42,6 +44,10 @@ export const en = {
 		volume: {
 			description: 'Change the volume',
 			level: { description: 'Volume from 0 to 100' }
+		},
+		eq: {
+			description: 'Change the equalizer',
+			preset: { description: 'Sound to use' }
 		},
 		loop: {
 			description: 'Repeat the current song or the whole queue',
@@ -60,6 +66,26 @@ export const en = {
 		},
 		clear: { description: 'Remove every upcoming song, keeping the current one' }
 	},
+	/** Shared by the bot (the `/eq` choices, the panel) and the web. */
+	equalizer: {
+		presets: {
+			flat: 'Flat',
+			bass: 'Bass boost',
+			pop: 'Pop',
+			rock: 'Rock',
+			electronic: 'Electronic',
+			classical: 'Classical',
+			vocal: 'Vocals'
+		},
+		custom: 'Custom',
+		bands: {
+			bass: 'Bass',
+			lowMid: 'Low mids',
+			mid: 'Mids',
+			highMid: 'High mids',
+			treble: 'Treble'
+		}
+	},
 	web: {
 		login: {
 			button: 'Sign in with Discord'
@@ -68,15 +94,60 @@ export const en = {
 		guilds: {
 			title: 'Your servers',
 			empty: 'The bot is not in any of your servers yet.',
-			noIcon: 'Server icon placeholder'
+			noIcon: 'Server icon placeholder',
+			invite: 'Add to a server',
+			activity: {
+				playing: 'Playing: {title}',
+				paused: 'Paused: {title}',
+				silent: 'Nothing playing'
+			}
+		},
+		welcome: {
+			greeting: {
+				neutral: 'Hello, {name}',
+				morning: 'Good morning, {name}',
+				afternoon: 'Good afternoon, {name}',
+				evening: 'Good evening, {name}'
+			},
+			empty:
+				'The bot is not in any of your servers yet. Add it to one to start listening together.',
+			invite: 'Add the bot to a server'
 		},
 		presence: {
 			title: 'You are in',
-			open: 'Open'
+			open: 'Open player'
 		},
 		avatar: 'Avatar of {name}',
 		language: 'Language',
-		accountMenu: 'Account and language',
+		theme: 'Theme',
+		themes: {
+			black: 'Black',
+			discord: 'Discord',
+			light: 'Light',
+			lilac: 'Lilac',
+			ocean: 'Ocean'
+		},
+		accountMenu: 'Account, language and theme',
+		help: {
+			title: 'Discord commands',
+			close: 'Close the commands',
+			rules: {
+				voice:
+					'Join a voice channel first. If the bot is already in one, it has to be the same one.',
+				remote: 'The web is a remote control: the music plays in Discord.',
+				leave: 'The bot leaves when its voice channel empties, and the queue is cleared.'
+			},
+			groups: {
+				playback: 'Playback',
+				navigation: 'Moving through songs',
+				queue: 'Queue',
+				sound: 'Sound'
+			},
+			aliases: 'Also:',
+			copy: 'Copy {command}',
+			copied: 'Copied',
+			failed: 'Could not copy'
+		},
 		player: {
 			back: 'Back to your servers',
 			nowPlaying: 'Now playing',
@@ -90,10 +161,13 @@ export const en = {
 			next: 'Next',
 			previous: 'Previous',
 			stop: 'Stop',
+			leave: 'Disconnect the bot',
+			inVoiceChannel: 'In a voice channel',
 			shuffle: 'Shuffle',
 			loop: { off: 'Repeat: off', track: 'Repeat: track', queue: 'Repeat: queue' },
 			seek: 'Track position',
 			volume: 'Volume',
+			equalizer: 'Equalizer',
 			queueToggle: 'Queue',
 			autoplay: 'Autoplay: keep playing similar songs when the queue ends',
 			autoplayRequester: 'Autoplay',
@@ -157,11 +231,13 @@ export const en = {
 	bot: {
 		skipped: '⏭️ Skipped.',
 		stopped: '⏹️ Stopped the music and cleared the queue.',
+		left: '👋 Left the voice channel and cleared the queue.',
 		paused: '⏸️ Paused.',
 		resumed: '▶️ Resumed.',
 		wentBack: '⏮️ Went back.',
 		seeked: '⏩ Jumped to {position}.',
 		volumeSet: '🔊 Volume set to {volume}%.',
+		equalizerSet: '🎚️ Equalizer: {preset}.',
 		loop: {
 			off: '➡️ Repeat is off.',
 			track: '🔂 Repeating the current song.',
@@ -199,7 +275,8 @@ export const en = {
 				track: 'Repeating the song',
 				queue: 'Repeating the queue'
 			},
-			autoplayOn: 'Autoplay on'
+			autoplayOn: 'Autoplay on',
+			equalizer: 'EQ {preset}'
 		},
 		queue: {
 			title: 'Queue',

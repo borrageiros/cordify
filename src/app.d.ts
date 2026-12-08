@@ -1,6 +1,7 @@
 // See https://svelte.dev/docs/kit/types#app.d.ts
 // for information about these interfaces
 import type { Session } from '#lib/server/auth/session-store.ts';
+import type { Theme } from '#lib/theme/themes.ts';
 import type { LibraryView } from '#lib/types/library.ts';
 
 declare global {
@@ -10,6 +11,8 @@ declare global {
 			session: Session | null;
 			/** Raw session token from the cookie, needed to log out. */
 			sessionToken: string | null;
+			/** The color theme from its cookie, or the default one. */
+			theme: Theme;
 		}
 
 		interface PageData {

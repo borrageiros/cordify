@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import AppHeader from './AppHeader.svelte';
 	import Sidebar from './Sidebar.svelte';
+	import CommandsHelp from '#lib/components/help/CommandsHelp.svelte';
 	import type { GuildSummary, SessionUser } from '#lib/types/user.ts';
 
 	interface Props {
@@ -27,3 +28,8 @@
 		</main>
 	</div>
 </div>
+
+<!-- Opened from the profile menu and from a server's header, so only for signed-in users. -->
+{#if user !== null}
+	<CommandsHelp />
+{/if}

@@ -1,4 +1,4 @@
-import { OPTIONS } from './definitions.ts';
+import { OPTIONS } from '#lib/types/commands.ts';
 import { playerCommand } from './player-command.ts';
 
 /** `/volume <level>`: sets the volume. Discord already limits the level to 0–100. */

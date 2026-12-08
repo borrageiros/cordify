@@ -17,5 +17,7 @@ export const load: LayoutServerLoad = async ({ locals, request }) => ({
 	serverLocale: resolveLocale(
 		undefined,
 		parseAcceptLanguage(request.headers.get('accept-language'))
-	)
+	),
+	/** Theme the page was rendered in; seeds the client's theme state. */
+	theme: locals.theme
 });

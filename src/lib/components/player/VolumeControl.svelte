@@ -11,6 +11,8 @@
 
 	let { volume, onchange }: Props = $props();
 	const locale = getLocale();
+
+	const asPercent = (level: number): string => `${String(level)}%`;
 </script>
 
 <div class="flex w-40 items-center gap-2 text-text-muted">
@@ -19,7 +21,8 @@
 		value={volume}
 		max={MAX_VOLUME}
 		label={locale.t('web.player.volume')}
-		valueText={`${String(volume)}%`}
+		valueText={asPercent(volume)}
+		tooltip={asPercent}
 		{onchange}
 	/>
 </div>

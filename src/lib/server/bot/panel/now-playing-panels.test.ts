@@ -20,9 +20,11 @@ function message(id: string, fail = false) {
 	const edit = vi.fn<PanelMessage['edit']>(() =>
 		fail ? Promise.reject(new Error('unknown message')) : Promise.resolve()
 	);
+	const remove = vi.fn<PanelMessage['delete']>(() => Promise.resolve());
 	return {
 		id,
 		edit,
+		delete: remove,
 		shown: () => edit.mock.calls.map(([options]) => options.content ?? 'stripped')
 	};
 }
@@ -51,47 +53,69 @@ describe('NowPlayingPanels', () => {
 
 	it('edits the panel once after a burst of changes, and not for changes it does not show', async () => {
 		const { panels, player } = setup();
+		await player.enqueue([track('a')], requester);
 		const panel = message('m1');
 		await panels.adopt('g', panel);
-		expect(panel.shown()).toEqual(['idle']);
+		expect(panel.shown()).toEqual(['a']);
 
-		await player.enqueue([track('a'), track('b')], requester);
+		await player.enqueue([track('b'), track('c')], requester);
 		await player.skip();
 		await vi.advanceTimersByTimeAsync(PANEL_EDIT_DELAY_MS);
-		expect(panel.shown()).toEqual(['idle', 'b']);
+		expect(panel.shown()).toEqual(['a', 'b']);
 
 		player.handlePositionUpdate(1, 5_000);
 		await player.setVolume(player.snapshot().volume);
 		await vi.advanceTimersByTimeAsync(PANEL_EDIT_DELAY_MS);
-		expect(panel.shown()).toEqual(['idle', 'b']);
+		expect(panel.shown()).toEqual(['a', 'b']);
 	});
 
-	it('takes the buttons off the previous panel when another message becomes it', async () => {
-		const { panels } = setup();
+	it('deletes the previous panel when another message becomes it', async () => {
+		const { panels, player } = setup();
+		await player.enqueue([track('a')], requester);
 		const first = message('m1');
 		const second = message('m2');
 		await panels.adopt('g', first);
 		await panels.adopt('g', second);
 
-		expect(first.edit).toHaveBeenLastCalledWith({ components: [] });
+		expect(first.delete).toHaveBeenCalledOnce();
+		expect(second.delete).not.toHaveBeenCalled();
 		expect(panels.isPanel('g', 'm2')).toBe(true);
 		expect(panels.isPanel('g', 'm1')).toBe(false);
 	});
 
-	it('says the player is gone and forgets the panel', async () => {
-		const { registry, panels } = setup();
+	it('deletes the panel when the player is gone', async () => {
+		const { registry, panels, player } = setup();
+		await player.enqueue([track('a')], requester);
 		const panel = message('m1');
 		await panels.adopt('g', panel);
 
 		await registry.destroy('g');
 		await vi.runAllTimersAsync();
 
-		expect(panel.shown().at(-1)).toBe('ended');
+		expect(panel.delete).toHaveBeenCalledOnce();
+		expect(panel.shown()).toEqual(['a']);
+		expect(panels.isPanel('g', 'm1')).toBe(false);
+	});
+
+	it('keeps the panel while paused, and deletes it once nothing is loaded', async () => {
+		const { panels, player } = setup();
+		await player.enqueue([track('a')], requester);
+		const panel = message('m1');
+		await panels.adopt('g', panel);
+
+		await player.pause();
+		await vi.advanceTimersByTimeAsync(PANEL_EDIT_DELAY_MS);
+		expect(panel.delete).not.toHaveBeenCalled();
+
+		await player.stop();
+		await vi.advanceTimersByTimeAsync(PANEL_EDIT_DELAY_MS);
+		expect(panel.delete).toHaveBeenCalledOnce();
 		expect(panels.isPanel('g', 'm1')).toBe(false);
 	});
 
 	it('forgets a panel it cannot edit', async () => {
-		const { panels } = setup();
+		const { panels, player } = setup();
+		await player.enqueue([track('a')], requester);
 		await panels.adopt('g', message('m1', true));
 		expect(panels.isPanel('g', 'm1')).toBe(false);
 	});

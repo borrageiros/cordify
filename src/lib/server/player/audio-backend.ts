@@ -1,3 +1,4 @@
+import type { Equalizer } from '#lib/types/equalizer.ts';
 import type { Track } from '#lib/types/player.ts';
 
 /**
@@ -20,6 +21,12 @@ export interface AudioBackend {
 	seek(positionMs: number): Promise<void>;
 	/** @param volume 0 to 100. */
 	setVolume(volume: number): Promise<void>;
+	/**
+	 * Applies `equalizer` to everything played from now on, the current track included. It
+	 * stays until replaced.
+	 * @throws {AppError} `EQUALIZER_UNAVAILABLE` when the audio server has it turned off.
+	 */
+	setEqualizer(equalizer: Equalizer): Promise<void>;
 	/** Releases every resource. The backend is not used again afterwards. */
 	destroy(): Promise<void>;
 }

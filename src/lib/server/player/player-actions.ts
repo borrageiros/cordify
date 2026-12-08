@@ -43,10 +43,14 @@ export async function runPlayerAction(
 			return player.previous();
 		case 'stop':
 			return player.stop();
+		case 'leave':
+			return players.leave(request.guildId, 'asked from the web');
 		case 'seek':
 			return player.seek(action.positionMs);
 		case 'volume':
 			return player.setVolume(action.volume);
+		case 'equalizer':
+			return player.setEqualizer(action.equalizer);
 		case 'loop':
 			return player.setLoop(action.mode);
 		case 'autoplay':

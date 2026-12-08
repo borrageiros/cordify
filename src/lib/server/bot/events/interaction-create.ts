@@ -23,13 +23,14 @@ export interface InteractionDeps {
 
 function contextFor(
 	interaction: ChatInputCommandInteraction<'cached'> | ButtonInteraction<'cached'>,
-	{ players, panels, brandIconUrl }: InteractionDeps
+	{ players, panels, brandIconUrl, log }: InteractionDeps
 ): CommandContext {
 	const locale = toAppLocale(interaction.locale);
 	return {
 		players,
 		panels,
 		brandIconUrl,
+		log,
 		voice: guildVoiceView(interaction.guild),
 		t: (key, params) => translate(locale, key, params)
 	};
