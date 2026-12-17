@@ -25,8 +25,8 @@
 	const activity = getActivity();
 </script>
 
-<!-- The profile opens a menu with the language, the theme, the Discord commands, the person's
-     own stats and signing out. -->
+<!-- The profile opens a menu with the language, the theme, the app's version, the Discord
+     commands, the person's own stats and signing out. -->
 <Dropdown label={locale.t('web.accountMenu')} {placement}>
 	{#snippet trigger()}
 		<span class="flex min-w-0 items-center gap-3">
@@ -46,6 +46,9 @@
 		<hr class="my-1 border-border" />
 		<ThemeOptions />
 		<hr class="my-1 border-border" />
+		<p class="px-3 py-2 text-xs text-text-muted">
+			{locale.t('web.version', { version: __APP_VERSION__ })}
+		</p>
 		<Button
 			variant="row"
 			onclick={() => {

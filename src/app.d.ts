@@ -5,6 +5,9 @@ import type { Theme } from '#lib/theme/themes.ts';
 import type { LibraryView } from '#lib/types/library.ts';
 
 declare global {
+	/** Cordify's version from `package.json`, set by Vite at build time. */
+	const __APP_VERSION__: string;
+
 	namespace App {
 		interface Locals {
 			/** The signed-in user's session, or `null` for visitors. */
