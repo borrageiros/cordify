@@ -210,6 +210,7 @@ export const es: Dictionary = {
 			sepia: 'Papel'
 		},
 		accountMenu: 'Cuenta, idioma y tema',
+		version: 'Cordify {version}',
 		admin: {
 			title: 'Panel de administración',
 			generatedAt: 'Datos de las {time}',

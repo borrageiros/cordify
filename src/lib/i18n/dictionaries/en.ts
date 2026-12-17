@@ -210,6 +210,7 @@ export const en = {
 			sepia: 'Paper'
 		},
 		accountMenu: 'Account, language and theme',
+		version: 'Cordify {version}',
 		admin: {
 			title: 'Admin panel',
 			generatedAt: 'Data from {time}',

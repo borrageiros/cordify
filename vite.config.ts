@@ -3,6 +3,7 @@ import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 import { loadEnv } from 'vite';
 import { defineConfig } from 'vitest/config';
+import packageJson from './package.json' with { type: 'json' };
 
 export default defineConfig(({ mode }) => {
 	// The config runs before the app, and `.env` is not in `process.env` here: read it directly.
@@ -21,6 +22,10 @@ export default defineConfig(({ mode }) => {
 				adapter: adapter()
 			})
 		],
+		define: {
+			// Not SvelteKit's `version.name`: that one must change with every deployment to detect it.
+			__APP_VERSION__: JSON.stringify(packageJson.version)
+		},
 		server: {
 			// Activity development: Discord's proxy reaches the dev server through a tunnel, whose
 			// host Vite must accept.
