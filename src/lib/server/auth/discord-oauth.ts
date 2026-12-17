@@ -62,19 +62,24 @@ async function requestJson(client: OAuthClient, path: string, init: RequestInit)
 	return response.json();
 }
 
-/** Exchanges the authorization code from the callback for an access token. */
+/**
+ * Exchanges an authorization code for an access token.
+ * @param redirectUri required for codes from the web callback; codes from the Activity SDK have none.
+ */
 export async function exchangeCode(
 	client: OAuthClient,
 	code: string,
-	redirectUri: string
+	redirectUri?: string
 ): Promise<OAuthToken> {
+	const params = new URLSearchParams({ grant_type: 'authorization_code', code });
+	if (redirectUri !== undefined) params.set('redirect_uri', redirectUri);
 	const body = await requestJson(client, '/oauth2/token', {
 		method: 'POST',
 		headers: {
 			'Content-Type': 'application/x-www-form-urlencoded',
 			Authorization: `Basic ${btoa(`${client.clientId}:${client.clientSecret}`)}`
 		},
-		body: new URLSearchParams({ grant_type: 'authorization_code', code, redirect_uri: redirectUri })
+		body: params
 	});
 	const token = tokenSchema.parse(body);
 	return { accessToken: token.access_token, expiresAt: Date.now() + token.expires_in * 1000 };

@@ -66,6 +66,11 @@ export class NodeDirectory {
 		return rankNodes(healthy);
 	}
 
+	/** What the last check said about a node; `undefined` when no list has it. */
+	healthOf(nodeId: string): NodeHealth | undefined {
+		return this.#entries.get(nodeId)?.health;
+	}
+
 	/** Healthy nodes that can search `source`, best first. */
 	getNodesFor(source: SearchSourceName): HealthyNode[] {
 		return nodesSupporting(this.getRankedNodes(), source);

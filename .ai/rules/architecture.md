@@ -14,6 +14,7 @@ src/
     components/
       ui/                 # generic primitives (Button, Slider, Icon...)
       <feature>/          # feature components (player/, queue/, guild/...)
+    activity/             # the Discord Activity in the browser: SDK connection and login, URL mappings, external links
     i18n/                 # dictionaries and locale handling
     theme/                # color theme names and the client's theme state
     types/                # types shared by client and server (DTOs, events)
@@ -92,12 +93,15 @@ There are no roles: anyone who passes these checks can control everything. These
 - `hooks.server.ts` loads the session into `locals.session`. Server code reads the user from there, never from client input.
 - The user's guild list comes from OAuth and is refreshed every 10 minutes with their access token. "Guilds the user shares with the bot" is that list intersected with the bot's gateway cache.
 - Logout is POST only.
+- Inside a Discord Activity (`/` with Discord's `frame_id` redirects to `/activity`), the page cannot be redirected to the consent screen: `ActivityState` (`#lib/activity/`) connects the SDK, its `authorize()` gives a code with no redirect URI, and `POST /auth/activity` exchanges it (`AuthService.completeActivityLogin`) and answers the access token for the SDK's `authenticate()`. Each launch signs in again and replaces the previous session. The iframe is a third-party context, so that session cookie is `SameSite=None; Partitioned; Secure` (`setActivitySessionCookie`), with the same name, so `hooks.server.ts` reads both alike. This is safe from CSRF because SvelteKit refuses cross-site form posts and every endpoint that changes state takes JSON, which needs a CORS preflight that the app never allows.
+- In the Activity the browser can only reach Discord's proxy: cover art goes through the URL mappings in `activity/url-mappings.ts` (each one also set in the Developer Portal), and links that would leave the app are opened in the browser through the SDK (`ActivityLinks`). Signing out is hidden there.
 - Bot admins are the Discord user ids in `ADMIN_USER_IDS`, checked by `admin/admins.ts`. Only they see the admin panel (`/admin`) in the profile menu; for anyone else the page answers 404, so it does not reveal that it exists. Its statistics are gathered on each load by `collectAdminStats`, from the history, the gateway cache, the player registry and the Lavalink nodes; nothing is stored for it.
 - The history's statistics are queried by `PlayStats` (`history/play-stats.ts`) for a `PlayScope`: everywhere (`/admin`), one guild (`/guilds/[guildId]/stats`, for its members, who see each other by name, never by id) or one person (`/stats`, only for themselves). `stats/` turns them into the pages' data. Listening time is approximate: a skipped track counts whole.
 
 ## Environment and secrets
 
 - All variables are declared in `src/env.ts` with `defineEnvVars` and a zod schema, so they are validated at startup. Read them from `$app/env/private` or `$app/env/public`, never from `process.env`.
+- The one exception is `ACTIVITY_DEV_HOST`, read by `vite.config.ts` (development only), since the dev server's config runs before the app.
 - Every variable is listed in `.env.example` with a short comment. Never commit `.env`.
 - Secrets (bot token, OAuth secret, session secret) are never `public` and never reach the client.
 

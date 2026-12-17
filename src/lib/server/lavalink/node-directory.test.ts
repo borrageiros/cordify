@@ -182,4 +182,21 @@ describe('NodeDirectory', () => {
 		expect(calls).toHaveBeenCalledTimes(1);
 		directory.stop();
 	});
+
+	it('tells the health of each listed node, and nothing about unlisted ones', async () => {
+		const { directory } = createDirectory(
+			[provider(() => Promise.resolve([candidate('up'), candidate('down')]))],
+			(node) => (node.host === 'up' ? healthy() : unhealthy)
+		);
+		await directory.refreshList();
+		await directory.probeDue();
+
+		expect(directory.healthOf(candidate('up').id)?.kind).toBe('healthy');
+		expect(directory.healthOf(candidate('down').id)).toEqual({
+			kind: 'unhealthy',
+			failures: 1,
+			reason: 'down'
+		});
+		expect(directory.healthOf(candidate('gone').id)).toBeUndefined();
+	});
 });

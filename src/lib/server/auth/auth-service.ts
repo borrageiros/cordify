@@ -5,12 +5,19 @@ import {
 	exchangeCode,
 	fetchGuildIds,
 	fetchUser,
-	type OAuthClient
+	type OAuthClient,
+	type OAuthToken
 } from './discord-oauth.ts';
 import type { Session, SessionStore } from './session-store.ts';
 
 /** How long the user's guild list is trusted before reading it again from Discord. */
 export const GUILDS_TTL_MS = 10 * 60_000;
+
+/** What an Activity login gives back. */
+export interface ActivityLogin {
+	readonly sessionToken: string;
+	readonly accessToken: string;
+}
 
 /** Web login with Discord, and the sessions it creates. */
 export class AuthService {
@@ -30,7 +37,24 @@ export class AuthService {
 	 * @returns the session token for the cookie.
 	 */
 	async completeLogin(code: string, redirectUri: string): Promise<string> {
-		const token = await exchangeCode(this.oauth, code, redirectUri);
+		return this.#signIn(await exchangeCode(this.oauth, code, redirectUri));
+	}
+
+	/**
+	 * Login inside a Discord Activity, with a code from the SDK's `authorize()`, which is issued
+	 * without a redirect URI. Each launch signs in again, so the session of `previousToken`, if
+	 * any, is replaced instead of left behind.
+	 * @returns the session token for the cookie, and the access token for the SDK's
+	 *   `authenticate()`.
+	 */
+	async completeActivityLogin(code: string, previousToken: string | null): Promise<ActivityLogin> {
+		const token = await exchangeCode(this.oauth, code);
+		const sessionToken = await this.#signIn(token);
+		if (previousToken !== null) this.store.delete(previousToken);
+		return { sessionToken, accessToken: token.accessToken };
+	}
+
+	async #signIn(token: OAuthToken): Promise<string> {
 		const [user, guildIds] = await Promise.all([
 			fetchUser(this.oauth, token),
 			fetchGuildIds(this.oauth, token)

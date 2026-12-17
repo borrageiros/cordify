@@ -47,6 +47,23 @@ describe('AuthService', () => {
 		expect([...(session?.guildIds ?? [])]).toEqual(['g1']);
 	});
 
+	it('signs in from an Activity with the access token for the SDK', async () => {
+		const auth = createAuth(() => [{ id: 'g1' }]);
+		const login = await auth.completeActivityLogin('code', null);
+
+		expect(login.accessToken).toBe('abc');
+		expect(auth.getSession(login.sessionToken)?.user.id).toBe('1');
+	});
+
+	it('replaces the previous session when an Activity signs in again', async () => {
+		const auth = createAuth(() => []);
+		const first = await auth.completeActivityLogin('code', null);
+		const second = await auth.completeActivityLogin('code', first.sessionToken);
+
+		expect(auth.getSession(first.sessionToken)).toBeUndefined();
+		expect(auth.getSession(second.sessionToken)).toBeDefined();
+	});
+
 	it('reads the guilds again once they are stale', async () => {
 		let guilds = [{ id: 'g1' }];
 		const auth = createAuth(() => guilds);

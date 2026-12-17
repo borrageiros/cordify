@@ -5,7 +5,7 @@ import type { SearchSourceName } from './search-sources.ts';
  * Lower is better: latency weighted by CPU load, so a fast but saturated node
  * loses to a slightly slower idle one.
  */
-export function nodeScore(node: HealthyNode): number {
+export function nodeScore(node: Pick<HealthyNode, 'latencyMs' | 'load'>): number {
 	return node.latencyMs * (1 + Math.min(node.load.cpuLoad, 1));
 }
 

@@ -1,6 +1,7 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
 import { z } from 'zod';
 import { adminIdsSchema } from '#lib/server/admin/admin-ids.ts';
+import { envFlagSchema } from '#lib/server/env-flag.ts';
 import { LOG_LEVELS } from '#lib/server/log-level.ts';
 
 /** Environment variables, validated when the app starts. Document every one in `.env.example`. */
@@ -32,6 +33,11 @@ export const variables = defineEnvVars({
 				.transform((url) => url.replace(/\/+$/, ''))
 				.optional()
 		)
+	},
+	ACTIVITY_ENABLED: {
+		description:
+			'Whether Activities are enabled for the app in the Discord Developer Portal. Adds the "Open in Discord" button to the bot panel. Optional: false by default.',
+		schema: envFlagSchema
 	},
 	ADMIN_USER_IDS: {
 		description:

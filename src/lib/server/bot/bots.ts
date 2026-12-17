@@ -1,4 +1,4 @@
-import { DISCORD_CLIENT_ID, DISCORD_TOKEN, PUBLIC_URL } from '$app/env/private';
+import { ACTIVITY_ENABLED, DISCORD_CLIENT_ID, DISCORD_TOKEN, PUBLIC_URL } from '$app/env/private';
 import { getHistory } from '../history/history.ts';
 import { getNodeDirectory } from '../lavalink/nodes.ts';
 import { logger } from '../logger.ts';
@@ -19,6 +19,7 @@ export function getBot(): Bot {
 			history: getHistory(),
 			settings: getGuildSettings(),
 			publicUrl: PUBLIC_URL,
+			activityEnabled: ACTIVITY_ENABLED,
 			lyrics: getLyrics(),
 			logger
 		})

@@ -18,7 +18,9 @@ Audio comes from free public Lavalink nodes, used through `lavalink-client`. Nod
 ## Fallback
 
 - **Node fallback**: when the active node disconnects or fails, move the affected players to the next healthy node, keeping the current track and position when possible.
+- **Playback fallback**: a track its node cannot play (the request fails, or the track fails or gets stuck) is tried once on another node, from where it was, before the player skips it (`LavalinkBackend`). A node is blamed only when another one plays what it could not, so a broken track does not count against it.
 - **Source fallback**: search sources are tried in order: `youtube`, `spotify`, `tidal`, `deezer`, `soundcloud`. This order is a single constant. Skip sources that the node does not support.
+- **Search node fallback**: a node that does not answer a search (timeout, network) is given up at once, without trying its other sources, and the search moves to the next ready node (`searchOnNodes`): the guild's own node first, then the rest by ranking. A node that answers with no results ends the search.
 - **Related tracks** (`related.ts`), for recommendations, autoplay and radios: Spotify recommendations (`sprec:`) for Spotify tracks when the node has Spotify, otherwise the seed's YouTube mix (finding the seed on YouTube first when it comes from another source). Each step that fails falls through to the next, and the result may be empty: recommendations are optional, so this never throws.
 - Every fallback is logged at `warn` level, with the node or source involved.
 - If no node or source can serve a request, throw a domain error. Never fail silently.
@@ -31,7 +33,11 @@ The library has its own queue and autoplay logic. It is configured (`lavalink-ma
 - `autoMove` is on: when a node goes down, the library moves its players to another one and replays the track at its position.
 - With its queue empty, natural track ends arrive as `queueEnd`, not `trackEnd`. Listen to both, plus `trackStuck`. Ends with reason `replaced`, `stopped` or `cleanup` are not reported to the player.
 - The `playId` travels in the track's `userData`, which Lavalink echoes in every event.
-- `NodePool` keeps `TARGET_NODE_COUNT` of the best nodes connected and replaces those the library gives up on.
+- `NodePool` keeps `TARGET_NODE_COUNT` of the best nodes connected and replaces at once those that fail: the ones the library gives up on, those not ready for `NOT_READY_LIMIT_MS` (the library waits forever for a node that accepts the connection but never answers), those that refuse to play, and those blamed for `BLAME_LIMIT` different tracks. They are suspended for a while (`NodeReputation`) and used again earlier only if there are no others.
+- Every `FILL_INTERVAL_MS`, `NodePool` also renews idle nodes (`planRenewal`): those no longer listed or that failed `RENEW_AFTER_FAILURES` health checks in a row, as long as there is a node to replace them, or else the worst one when a free node scores `SWAP_SCORE_RATIO` times better. A node with a player is never renewed, since playback would cut.
+- A node can be used only when `isNodeReady`: the library calls it connected with the socket alone, before its session and info are known.
+- `closeOnError` is off: with it, the library closes the socket with an invalid code when a node's info cannot be read, and the uncaught error ends the process. To cut a connection use `abortConnection`, since closing a socket during its handshake crashes the process too.
+- The library returns error bodies as if the request had worked (except 404), so `LavalinkBackend` checks them when playing.
 
 ## Boundaries
 
