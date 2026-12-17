@@ -12,6 +12,22 @@ export function setSessionCookie(cookies: Cookies, token: string): void {
 	cookies.set(SESSION_COOKIE, token, { ...BASE, maxAge: SESSION_TTL_MS / 1000 });
 }
 
+/**
+ * The session cookie inside a Discord Activity. The page runs in an iframe on discordsays.com
+ * under discord.com, a third-party context where only `SameSite=None; Partitioned` cookies
+ * are kept. Same name as the web one, so `hooks.server.ts` reads both alike.
+ */
+export function setActivitySessionCookie(cookies: Cookies, token: string): void {
+	cookies.set(SESSION_COOKIE, token, {
+		path: '/',
+		httpOnly: true,
+		sameSite: 'none',
+		secure: true,
+		partitioned: true,
+		maxAge: SESSION_TTL_MS / 1000
+	});
+}
+
 export function clearSessionCookie(cookies: Cookies): void {
 	cookies.delete(SESSION_COOKIE, BASE);
 }

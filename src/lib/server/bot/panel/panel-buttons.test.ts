@@ -7,6 +7,7 @@ import {
 	panelCustomId,
 	parsePanelCustomId
 } from './panel-buttons.ts';
+import { LAUNCH_ACTIVITY_CUSTOM_ID } from './web-link.ts';
 import { snapshot } from '#lib/server/player/test-helpers.ts';
 
 const WEB_URL = 'https://cordify.example.com/guilds/g';
@@ -48,5 +49,15 @@ describe('panel buttons', () => {
 		expect(panelComponents(snapshot('now'), null, t)).toHaveLength(1);
 		expect(panelComponents(null, WEB_URL, t)).toHaveLength(1);
 		expect(panelComponents(null, null, t)).toEqual([]);
+	});
+
+	it('offers the Activity beside the web link when Activities are enabled', () => {
+		const rows = panelComponents(snapshot('now'), WEB_URL, t, true);
+		const linkRow = rows.at(-1)?.toJSON().components ?? [];
+		expect(linkRow).toMatchObject([
+			{ style: ButtonStyle.Link },
+			{ custom_id: LAUNCH_ACTIVITY_CUSTOM_ID }
+		]);
+		expect(panelComponents(null, null, t, true)).toHaveLength(1);
 	});
 });

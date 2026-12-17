@@ -11,7 +11,7 @@ import { toAppLocale } from '../locale.ts';
 import type { NowPlayingPanels } from '../panel/now-playing-panels.ts';
 import { handlePanelButton } from '../panel/panel-button.ts';
 import { parsePanelCustomId } from '../panel/panel-buttons.ts';
-import { webLinkRows } from '../panel/web-link.ts';
+import { LAUNCH_ACTIVITY_CUSTOM_ID, webLinkRows } from '../panel/web-link.ts';
 import { replyError } from '../reply-error.ts';
 import type { TrackFailureAnnouncer } from '../track-failure-announcer.ts';
 import { translate } from '#lib/i18n/translate.ts';
@@ -48,7 +48,8 @@ function contextFor(
 }
 
 /**
- * Runs the slash command or the panel button of an interaction. Both only exist in guilds.
+ * Runs the slash command or the panel button of an interaction, or launches the Activity for
+ * its button. They only exist in guilds.
  * The channel used becomes the one where the guild's failed tracks are announced.
  */
 export function createInteractionHandler(
@@ -58,6 +59,15 @@ export function createInteractionHandler(
 		if (!interaction.inCachedGuild()) return;
 
 		if (interaction.isButton()) {
+			// Discord opens the Activity itself; the web checks access once it is open.
+			if (interaction.customId === LAUNCH_ACTIVITY_CUSTOM_ID) {
+				await interaction
+					.launchActivity()
+					.catch((error: unknown) =>
+						replyError(interaction, error, contextFor(interaction, deps), deps.log)
+					);
+				return;
+			}
 			const control = parsePanelCustomId(interaction.customId);
 			if (control === undefined) return;
 			deps.announcer.useChannel(interaction.guildId, interaction.channelId);

@@ -32,15 +32,19 @@ function controlButton(control: PanelControl, emoji: string): ButtonBuilder {
 
 /**
  * The rows of buttons for the panel. Controls only while a track is loaded; the web link
- * always, like every message of the bot, also once the player is gone (`snapshot` is `null`).
+ * always, like every message of the bot, also once the player is gone (`snapshot` is `null`),
+ * with the button that opens the Activity beside it.
  * @param webUrl the guild's page, or `null` when the app has no public URL.
+ * @param canLaunchActivity whether Activities are enabled for the app (`ACTIVITY_ENABLED`).
  */
 export function panelComponents(
 	snapshot: PlayerSnapshot | null,
 	webUrl: string | null,
-	t: Translate
+	t: Translate,
+	canLaunchActivity = false
 ): ActionRowBuilder<ButtonBuilder>[] {
-	if (snapshot === null) return webLinkRows(webUrl, t);
+	const linkRows = webLinkRows(webUrl, t, canLaunchActivity);
+	if (snapshot === null) return linkRows;
 	const rows: ActionRowBuilder<ButtonBuilder>[] = [];
 
 	if (snapshot.current !== null) {
@@ -60,5 +64,5 @@ export function panelComponents(
 			)
 		);
 	}
-	return [...rows, ...webLinkRows(webUrl, t)];
+	return [...rows, ...linkRows];
 }

@@ -29,6 +29,7 @@ export const en = {
 		LYRICS_UNAVAILABLE: 'Could not get the lyrics right now. Try again in a moment.'
 	},
 	commands: {
+		launch: { description: 'Open the player in Discord' },
 		play: {
 			description: 'Play a song or add it to the queue',
 			query: { description: 'Song name or link' }
@@ -132,6 +133,11 @@ export const en = {
 		}
 	},
 	web: {
+		activity: {
+			starting: 'Opening {app}…',
+			failed: 'Could not open {app} in Discord.',
+			retry: 'Try again'
+		},
 		notices: {
 			added: {
 				now: '{name} put on {title}',
@@ -431,6 +437,7 @@ export const en = {
 		live: 'LIVE',
 		requestedBy: 'Requested by',
 		autoplay: '🎲 Autoplay',
+		openActivity: 'Open in Discord',
 		openWeb: 'Open in {app}',
 		queued: {
 			title: 'Added to the queue',

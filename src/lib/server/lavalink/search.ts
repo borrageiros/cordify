@@ -29,9 +29,12 @@ function toResult(response: LoadResponse): SearchResult {
 
 /**
  * Loads a link, or searches text in each source of `SEARCH_SOURCES` that the node supports,
- * in order, until one returns results. A failing source is logged and the next one is tried.
+ * in order, until one returns results. A source that answers with an error is logged and the
+ * next one is tried. A load that throws means the node itself did not answer (timeout, network),
+ * so its other sources are not tried.
  * @param supportedSources source managers of the node that will run the searches.
- * @throws {AppError} `NO_NODE_AVAILABLE` if every attempt failed (as opposed to finding nothing).
+ * @throws {AppError} `NO_NODE_AVAILABLE` if the node did not answer or every source failed (as
+ * opposed to finding nothing).
  */
 export async function searchWithFallback(
 	query: string,
@@ -45,18 +48,48 @@ export async function searchWithFallback(
 
 	let answered = false;
 	for (const source of attempts) {
+		let response: LoadResponse;
 		try {
-			const response = await load(query, source);
-			if (response.loadType === 'error') throw new Error('load failed');
-			answered = true;
-			if (response.tracks.length > 0) return toResult(response);
-		} catch (error) {
-			log.warn('search source failed', { source: source?.name ?? 'link', error });
+			response = await load(query, source);
+		} catch (cause) {
+			throw new AppError('NO_NODE_AVAILABLE', 'the node did not answer the search', { cause });
 		}
+		if (response.loadType === 'error') {
+			log.warn('search source failed', { source: source?.name ?? 'link' });
+			continue;
+		}
+		answered = true;
+		if (response.tracks.length > 0) return toResult(response);
 	}
 
 	if (!answered && attempts.length > 0) {
 		throw new AppError('NO_NODE_AVAILABLE', 'every search attempt failed');
 	}
 	return { tracks: [], playlistName: null };
+}
+
+/**
+ * Runs `searchOn` on each node in order until one answers, so a node that is down or cannot
+ * search does not stop the search. A node that answers with no results ends it: another would
+ * most likely find nothing either.
+ * @throws {AppError} `NO_NODE_AVAILABLE` when there are no nodes or none answered, and any other
+ * error of `searchOn` as it is.
+ */
+export async function searchOnNodes<N extends { readonly id: string }>(
+	nodes: readonly N[],
+	searchOn: (node: N) => Promise<SearchResult>,
+	log: Logger
+): Promise<SearchResult> {
+	let lastError: unknown = new AppError('NO_NODE_AVAILABLE', 'no connected node');
+	for (const node of nodes) {
+		try {
+			return await searchOn(node);
+		} catch (error) {
+			if (!(error instanceof AppError) || error.code !== 'NO_NODE_AVAILABLE') throw error;
+			if (node !== nodes.at(-1))
+				log.warn('search failed on node, trying another', { node: node.id, error });
+			lastError = error;
+		}
+	}
+	throw lastError;
 }

@@ -25,6 +25,7 @@ Play music in your voice channels and control it from Discord or from the browse
 
 - 🤖 **Discord bot**: plays music in voice channels, controlled with slash commands and a live control panel.
 - 🌐 **Web player**: a Spotify-like interface with a modern, minimalist design. It works as a remote control: the audio only plays in Discord.
+- 🎮 **Discord Activity**: optionally, the same web player opens inside Discord, from the Activities button of a voice channel or the bot's panel, already signed in.
 - 🔄 **Two ways to control it**: everything can be done from Discord or from the web, and both stay in sync in real time.
 - 🏠 **Multi-server**: the bot can run in many servers at once, each with its own independent queue.
 - 🎧 **Voice channel control**: only users in the same voice channel as the bot can control it, from Discord or from the web. There are no DJ roles or vote-skips.
@@ -92,7 +93,8 @@ Replies are embeds. A `/play` that starts the music replies with the server's **
 
 - the song with its link and cover, who asked for it, and what comes next;
 - buttons to ⏮️ go back, ⏯️ pause, ⏭️ skip, ⏹️ stop and 🔁 repeat;
-- a link to the server's page on the web, when `PUBLIC_URL` is set.
+- a link to the server's page on the web, when `PUBLIC_URL` is set;
+- an **Open in Discord** button that opens the web player as an Activity, when `ACTIVITY_ENABLED` is on.
 
 Every other reply (notices, errors, queued songs, `/queue`, `/lyrics`) also has the button that opens the server's page on the web, when `PUBLIC_URL` is set.
 
@@ -142,17 +144,18 @@ ORIGIN=https://your-domain
 PUBLIC_URL=https://your-domain
 ```
 
-| Variable                | Required | What it is                                                                                        |
-| ----------------------- | -------- | ------------------------------------------------------------------------------------------------- |
-| `DISCORD_TOKEN`         | ✅       | The bot token. Keep it secret.                                                                    |
-| `DISCORD_CLIENT_ID`     | ✅       | The application ID.                                                                               |
-| `DISCORD_CLIENT_SECRET` | ✅       | The OAuth2 client secret, for signing in on the web. Keep it secret.                              |
-| `ORIGIN`                | ✅       | The address people open the web at. Sign-in redirects to `<ORIGIN>/auth/callback`.                |
-| `PUBLIC_URL`            |          | Usually the same address. Lets the bot link to the web, show the logo, and name itself to LRCLIB. |
-| `DATABASE_PATH`         |          | Where history, favorites and playlists are saved. Defaults to `data/cordify.db`; keep it.         |
-| `LOG_LEVEL`             |          | `debug`, `info` (default), `warn` or `error`.                                                     |
-| `ADMIN_USER_IDS`        |          | Comma-separated Discord user IDs that can open the admin panel (`/admin`). Empty by default.      |
-| `DISCORD_DEV_GUILD_ID`  |          | Only for registering commands: a server ID to register them there instantly, instead of globally. |
+| Variable                | Required | What it is                                                                                                        |
+| ----------------------- | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `DISCORD_TOKEN`         | ✅       | The bot token. Keep it secret.                                                                                    |
+| `DISCORD_CLIENT_ID`     | ✅       | The application ID.                                                                                               |
+| `DISCORD_CLIENT_SECRET` | ✅       | The OAuth2 client secret, for signing in on the web. Keep it secret.                                              |
+| `ORIGIN`                | ✅       | The address people open the web at. Sign-in redirects to `<ORIGIN>/auth/callback`.                                |
+| `PUBLIC_URL`            |          | Usually the same address. Lets the bot link to the web, show the logo, and name itself to LRCLIB.                 |
+| `DATABASE_PATH`         |          | Where history, favorites and playlists are saved. Defaults to `data/cordify.db`; keep it.                         |
+| `LOG_LEVEL`             |          | `debug`, `info` (default), `warn` or `error`.                                                                     |
+| `ACTIVITY_ENABLED`      |          | `true` once Activities are set up (see [the Discord Activity](#5-optional-the-discord-activity)). Off by default. |
+| `ADMIN_USER_IDS`        |          | Comma-separated Discord user IDs that can open the admin panel (`/admin`). Empty by default.                      |
+| `DISCORD_DEV_GUILD_ID`  |          | Only for registering commands: a server ID to register them there instantly, instead of globally.                 |
 
 ### 3. Run it
 
@@ -188,6 +191,32 @@ docker compose run --rm cordify node build/register-commands.js
 ```
 
 Global commands can take a while to show up in Discord. To try them right away in one server, set `DISCORD_DEV_GUILD_ID` to its ID for this step.
+
+### 5. Optional: the Discord Activity
+
+The web player can also open inside Discord, as an Activity. It is the same app: nothing changes for people who open it by link.
+
+1. In the [Developer Portal](https://discord.com/developers/applications), open the application:
+   - **Activities → Settings**: turn on **Enable Activities**. Discord adds a **Launch** command for it.
+   - **Activities → URL Mappings**: map the root (`/`) to your address without `https://` (for example `cordify.example.com`), and add these, so covers load inside Discord:
+
+     | Prefix             | Target                    |
+     | ------------------ | ------------------------- |
+     | `/img/ytimg`       | `i.ytimg.com`             |
+     | `/img/scdn`        | `i.scdn.co`               |
+     | `/img/tidal`       | `resources.tidal.com`     |
+     | `/img/deezer-cdn`  | `cdn-images.dzcdn.net`    |
+     | `/img/deezer-ecdn` | `e-cdns-images.dzcdn.net` |
+     | `/img/sndcdn`      | `i1.sndcdn.com`           |
+
+Until the app is verified (**App Verification** in the Developer Portal), Discord only opens its Activity for the app's team and invited **App Testers**, in servers of fewer than 25 members and in DMs. Verified Activities have no such limit.
+
+2. Set `ACTIVITY_ENABLED=true` and restart. The bot's panel gets the **Open in Discord** button.
+3. Register the commands again (step 4): with Activities on, Discord refuses a registration without the **Launch** command, and `ACTIVITY_ENABLED` adds it.
+
+Discord shows the page in a frame, so nothing in front of the app may forbid that: remove `X-Frame-Options` and any `frame-ancestors` policy for its address, for example in your reverse proxy or a Cloudflare rule. Discord answers with "refused to connect" otherwise.
+
+For development, Discord must reach `bun run dev` through a public HTTPS tunnel: a named Cloudflare Tunnel or ngrok, not a `trycloudflare.com` quick tunnel, which buffers Server-Sent Events. Map the root to the tunnel's host, and set it as `ACTIVITY_DEV_HOST` in `.env` so Vite accepts it. Discord has a single URL mapping per application, so a second application for development keeps the real one working.
 
 ### 🔄 Updating
 

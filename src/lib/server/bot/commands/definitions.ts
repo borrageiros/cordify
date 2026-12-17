@@ -7,11 +7,14 @@
  * one more command that runs the same handler. Descriptions are translated.
  */
 import {
+	ApplicationCommandType,
+	EntryPointCommandHandlerType,
 	InteractionContextType,
 	SlashCommandBuilder,
 	type ApplicationCommandOptionBase,
 	type LocalizationMap,
-	type RESTPostAPIChatInputApplicationCommandsJSONBody
+	type RESTPostAPIChatInputApplicationCommandsJSONBody,
+	type RESTPostAPIPrimaryEntryPointApplicationCommandJSONBody
 } from 'discord.js';
 import type { MessageKey } from '#lib/i18n/dictionary.ts';
 import { DEFAULT_LOCALE, LOCALES } from '#lib/i18n/locales.ts';
@@ -97,4 +100,24 @@ export function resolveCommand(name: string): CommandName | undefined {
 /** Every command and alias, ready to register with Discord. */
 export function commandsJson(): RESTPostAPIChatInputApplicationCommandsJSONBody[] {
 	return [...COMMAND_BY_NAME].map(([name, command]) => build(command, name));
+}
+
+/** The name Discord gives the Entry Point command it creates when Activities are enabled. */
+export const ENTRY_POINT_COMMAND_NAME = 'launch';
+
+/**
+ * The Activity's Entry Point command, which opens the web player inside Discord. Discord
+ * launches the Activity itself, so the bot never handles it. A global bulk overwrite must
+ * include it: Discord refuses one that would remove it (error 50240). It can only be global.
+ */
+export function entryPointCommandJson(): RESTPostAPIPrimaryEntryPointApplicationCommandJSONBody {
+	const description = localized('commands.launch.description');
+	return {
+		type: ApplicationCommandType.PrimaryEntryPoint,
+		name: ENTRY_POINT_COMMAND_NAME,
+		description: description.text,
+		description_localizations: description.localizations,
+		handler: EntryPointCommandHandlerType.DiscordLaunchActivity,
+		contexts: [InteractionContextType.Guild]
+	};
 }

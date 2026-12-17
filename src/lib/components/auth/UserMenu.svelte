@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import LanguageOptions from '#lib/components/layout/LanguageOptions.svelte';
 	import ThemeOptions from '#lib/components/layout/ThemeOptions.svelte';
+	import { getActivity } from '#lib/activity/activity-state.svelte.ts';
 	import { getHelp } from '#lib/components/help/help-state.svelte.ts';
 	import Avatar from '#lib/components/ui/Avatar.svelte';
 	import Button from '#lib/components/ui/Button.svelte';
@@ -21,6 +22,7 @@
 	let { user, isAdmin = false, placement = 'down' }: Props = $props();
 	const locale = getLocale();
 	const help = getHelp();
+	const activity = getActivity();
 </script>
 
 <!-- The profile opens a menu with the language, the theme, the Discord commands, the person's
@@ -70,13 +72,16 @@
 				</span>
 			</Button>
 		{/if}
-		<form method="POST" action={resolve('/auth/logout')}>
-			<Button type="submit" variant="row" danger>
-				<span class="flex items-center gap-3">
-					<Icon name="logout" size="sm" />
-					{locale.t('web.logout')}
-				</span>
-			</Button>
-		</form>
+		<!-- Inside Discord the session comes from Discord itself: there is nothing to sign out of. -->
+		{#if !activity.isEmbedded}
+			<form method="POST" action={resolve('/auth/logout')}>
+				<Button type="submit" variant="row" danger>
+					<span class="flex items-center gap-3">
+						<Icon name="logout" size="sm" />
+						{locale.t('web.logout')}
+					</span>
+				</Button>
+			</form>
+		{/if}
 	{/snippet}
 </Dropdown>

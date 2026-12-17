@@ -4,6 +4,8 @@
 	import { asset } from '$app/paths';
 	import { APP_NAME } from '#lib/brand.ts';
 	import { page } from '$app/state';
+	import { ActivityState, setActivity } from '#lib/activity/activity-state.svelte.ts';
+	import ActivityLinks from '#lib/components/activity/ActivityLinks.svelte';
 	import { HelpState, setHelp } from '#lib/components/help/help-state.svelte.ts';
 	import AppShell from '#lib/components/layout/AppShell.svelte';
 	import ThemeColor from '#lib/components/layout/ThemeColor.svelte';
@@ -22,6 +24,7 @@
 	setTheme(new ThemeState(data.theme));
 	setLibrary(new LibraryState());
 	setHelp(new HelpState());
+	setActivity(new ActivityState());
 
 	onMount(() => {
 		locale.detect();
@@ -37,6 +40,7 @@
 </svelte:head>
 
 <ThemeColor />
+<ActivityLinks />
 
 <AppShell
 	user={data.user}

@@ -1,4 +1,6 @@
+import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
+import { isActivityLaunch } from '#lib/activity/launch-params.ts';
 import { getBot } from '#lib/server/bot/bots.ts';
 import { voiceChannelNameOf } from '#lib/server/discord/voice-view.ts';
 import { homeGuilds } from '#lib/server/web/home-guilds.ts';
@@ -9,6 +11,8 @@ import { z } from 'zod';
 const errorParamSchema = z.enum(ERROR_CODES);
 
 export const load: PageServerLoad = async ({ url, locals, parent }) => {
+	// The SDK reads its parameters from the URL, so they go along to the Activity's page.
+	if (isActivityLaunch(url)) redirect(307, `/activity${url.search}`);
 	const error = errorParamSchema.safeParse(url.searchParams.get('error'));
 	const { guilds } = await parent();
 	const userId = locals.session?.user.id;

@@ -11,7 +11,7 @@
 - Use `deferReply` when a command may take more than about 2 seconds (searching, connecting to a node). Discord rejects replies after 3 seconds.
 - Errors and access denials get ephemeral replies. Successful actions that matter to everyone in the channel get public replies, which are deleted after a while (`bot/transient-message.ts`: notices after `NOTICE_LIFETIME_MS`, `/play`'s queued reply after `QUEUED_LIFETIME_MS`), so channels keep no trace of them.
 - Every reply is an embed, built by the pure functions in `bot/embeds/` (tested without Discord): a one-line `noticeEmbed` for controls, `errorEmbed` for errors, and dedicated embeds for queued tracks, playlists and `/queue`. Embeds use `EMBED_COLORS`; track links and covers come from `Track`, already filtered by `webUrlOrNull`. Embeds with a header line (panel, queued, playlist, `/queue`) show the app logo beside it, loaded from `PUBLIC_URL` (`/logo.png`: Discord does not render SVG); one-line notices and errors do not.
-- Registration is a separate script, not something done on every startup: `bun run commands:register` (globally, or in `DISCORD_DEV_GUILD_ID` only). Run it after changing a definition.
+- Registration is a separate script, not something done on every startup: `bun run commands:register` (globally, or in `DISCORD_DEV_GUILD_ID` only). Run it after changing a definition. A global registration also sends the Activity's Entry Point command (`entryPointCommandJson`): Discord creates it when Activities are enabled, accepts it only as a global command, and refuses a bulk overwrite that leaves it out.
 - User text shown in messages (titles, names) goes through `escapeMarkdown`.
 
 ## Events
@@ -32,6 +32,7 @@
 - Each guild has at most one panel (`bot/panel/now-playing-panels.ts`): a message with the current track and control buttons. It is created by a `/play` that starts playback (the reply itself), and edited in place on every change the panel shows, at most once per `PANEL_EDIT_DELAY_MS`. Never post a message per track: edits do not notify anyone.
 - It is read by the whole channel, so it uses the guild's preferred language (`guildTranslator`). It is deleted once nothing is loaded (the queue ran out, `/stop`) and when the player is destroyed; a paused track keeps it.
 - Buttons carry `panel:<control>` custom ids and go through the same access check and `GuildPlayer` methods as the commands. Pressing a button on an older panel makes that message the panel, and the previous one is deleted.
+- With `ACTIVITY_ENABLED`, the panel also has an **Open in Discord** button beside the web link (`webLinkRows`' `canLaunchActivity`). Its custom id is `LAUNCH_ACTIVITY_CUSTOM_ID`, and the interaction handler answers it with `launchActivity()`; access is checked by the web once the Activity is open.
 - Every message of the bot carries the web link button (`webLinkRows`, `bot/panel/web-link.ts`; `webLink` in the command context): the panel, also once the player is gone, notices, errors, queued tracks, `/queue`, `/lyrics` (to the lyrics page) and failure announcements. It needs `PUBLIC_URL`; without it there is no link.
 
 ## Announcements

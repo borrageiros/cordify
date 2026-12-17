@@ -5,6 +5,7 @@ import type { ErrorCode, WebError } from '#lib/types/errors.ts';
 const STATUS_BY_CODE: Partial<Record<ErrorCode, number>> = {
 	INTERNAL: 500,
 	NOT_SIGNED_IN: 401,
+	LOGIN_FAILED: 401,
 	NOT_IN_GUILD: 403,
 	NOT_IN_VOICE_CHANNEL: 403,
 	NOT_IN_SAME_VOICE_CHANNEL: 403,

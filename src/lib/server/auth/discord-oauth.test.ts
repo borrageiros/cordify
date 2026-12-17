@@ -27,6 +27,20 @@ describe('exchangeCode', () => {
 		expect(init?.headers).toMatchObject({ Authorization: `Basic ${btoa('id:secret')}` });
 	});
 
+	it('sends the redirect URI only when the code was issued for one', async () => {
+		const fetcher = vi.fn<typeof fetch>(() =>
+			Promise.resolve(Response.json({ access_token: 'abc', token_type: 'Bearer', expires_in: 60 }))
+		);
+		const client = { clientId: 'id', clientSecret: 'secret', fetcher };
+		await exchangeCode(client, 'code', 'uri');
+		await exchangeCode(client, 'code');
+
+		const redirectUris = fetcher.mock.calls.map(([, init]) =>
+			init?.body instanceof URLSearchParams ? init.body.get('redirect_uri') : 'no form body'
+		);
+		expect(redirectUris).toEqual(['uri', null]);
+	});
+
 	it('fails when Discord rejects the code', async () => {
 		const fetcher = vi.fn<typeof fetch>(() => Promise.resolve(new Response(null, { status: 400 })));
 		await expect(

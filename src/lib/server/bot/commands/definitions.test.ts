@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { commandsJson, resolveCommand } from './definitions.ts';
+import {
+	commandsJson,
+	ENTRY_POINT_COMMAND_NAME,
+	entryPointCommandJson,
+	resolveCommand
+} from './definitions.ts';
+import { ApplicationCommandType, EntryPointCommandHandlerType } from 'discord.js';
 import { COMMAND_ALIASES, COMMAND_NAMES } from '#lib/types/commands.ts';
 
 /** Discord's rule for command and option names. */
@@ -56,5 +62,14 @@ describe('command definitions', () => {
 
 	it('are guild-only', () => {
 		for (const command of commandsJson()) expect(command.contexts).toEqual([0]);
+	});
+
+	it('define an Entry Point command that Discord handles, apart from the slash commands', () => {
+		const entryPoint = entryPointCommandJson();
+		expect(entryPoint.type).toBe(ApplicationCommandType.PrimaryEntryPoint);
+		expect(entryPoint.handler).toBe(EntryPointCommandHandlerType.DiscordLaunchActivity);
+		expect(entryPoint.name).toMatch(NAME_PATTERN);
+		expect(isText(entryPoint.description)).toBe(true);
+		expect(commandsJson().map((command) => command.name)).not.toContain(ENTRY_POINT_COMMAND_NAME);
 	});
 });

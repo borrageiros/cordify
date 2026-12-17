@@ -1,13 +1,16 @@
 /**
  * Registers the slash commands with Discord. Run it after changing a command definition:
  * `bun run commands:register`. With `DISCORD_DEV_GUILD_ID` set, commands are registered in that
- * server only, which is instant; otherwise globally.
+ * server only, which is instant; otherwise globally. With `ACTIVITY_ENABLED`, a global
+ * registration also sends the Activity's Entry Point command: Discord only accepts it as a
+ * global command, and refuses a bulk overwrite that leaves it out once Activities are enabled.
  *
  * Runs outside SvelteKit, so it reads the environment itself (Bun loads `.env`).
  */
 import { REST, Routes } from 'discord.js';
 import { z } from 'zod';
-import { commandsJson } from '#lib/server/bot/commands/definitions.ts';
+import { commandsJson, entryPointCommandJson } from '#lib/server/bot/commands/definitions.ts';
+import { envFlagSchema } from '#lib/server/env-flag.ts';
 
 const env = z
 	.object({
@@ -17,19 +20,21 @@ const env = z
 			.string()
 			.regex(/^\d*$/)
 			.optional()
-			.transform((value) => (value === '' ? undefined : value))
+			.transform((value) => (value === '' ? undefined : value)),
+		ACTIVITY_ENABLED: envFlagSchema
 	})
 	.parse(process.env);
 
 const rest = new REST().setToken(env.DISCORD_TOKEN);
+const guildId = env.DISCORD_DEV_GUILD_ID;
 const route =
-	env.DISCORD_DEV_GUILD_ID === undefined
+	guildId === undefined
 		? Routes.applicationCommands(env.DISCORD_CLIENT_ID)
-		: Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, env.DISCORD_DEV_GUILD_ID);
+		: Routes.applicationGuildCommands(env.DISCORD_CLIENT_ID, guildId);
 
-const commands = commandsJson();
+const sendsEntryPoint = guildId === undefined && env.ACTIVITY_ENABLED;
+const commands = sendsEntryPoint ? [...commandsJson(), entryPointCommandJson()] : commandsJson();
 await rest.put(route, { body: commands });
 
-const scope =
-	env.DISCORD_DEV_GUILD_ID === undefined ? 'globally' : `in guild ${env.DISCORD_DEV_GUILD_ID}`;
+const scope = guildId === undefined ? 'globally' : `in guild ${guildId}`;
 process.stdout.write(`Registered ${String(commands.length)} commands ${scope}.\n`);

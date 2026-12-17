@@ -40,6 +40,8 @@ export interface BotOptions {
 	readonly settings: GuildSettingsRepository;
 	/** Public URL of the web app, without a trailing slash, to link guild pages from Discord. */
 	readonly publicUrl: string | undefined;
+	/** Whether Activities are enabled for the app, so the panel can open the web player in Discord. */
+	readonly activityEnabled: boolean;
 	readonly lyrics: LyricsService;
 	readonly logger: Logger;
 }
@@ -92,7 +94,7 @@ export function createBot(options: BotOptions): Bot {
 			const webUrl = guildWebUrl(guildId);
 			return {
 				embeds: [nowPlayingEmbed(snapshot, t, brandIconUrl)],
-				components: panelComponents(snapshot, webUrl, t)
+				components: panelComponents(snapshot, webUrl, t, options.activityEnabled)
 			};
 		},
 		log

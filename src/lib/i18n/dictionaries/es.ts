@@ -32,6 +32,7 @@ export const es: Dictionary = {
 		LYRICS_UNAVAILABLE: 'No se ha podido obtener la letra ahora. Prueba de nuevo en un momento.'
 	},
 	commands: {
+		launch: { description: 'Abre el reproductor en Discord' },
 		play: {
 			description: 'Reproduce una canción o añádela a la cola',
 			query: { description: 'Nombre o enlace de la canción' }
@@ -132,6 +133,11 @@ export const es: Dictionary = {
 		}
 	},
 	web: {
+		activity: {
+			starting: 'Abriendo {app}…',
+			failed: 'No se ha podido abrir {app} en Discord.',
+			retry: 'Reintentar'
+		},
 		notices: {
 			added: {
 				now: '{name} ha puesto {title}',
@@ -431,6 +437,7 @@ export const es: Dictionary = {
 		live: 'DIRECTO',
 		requestedBy: 'Pedida por',
 		autoplay: '🎲 Autoplay',
+		openActivity: 'Abrir en Discord',
 		openWeb: 'Abrir en {app}',
 		queued: {
 			title: 'Añadida a la cola',
