@@ -95,13 +95,17 @@ export class PlayerConnection {
 		};
 	}
 
-	/** Sends an action. On failure, `error` holds the reason to show. */
-	async send(action: PlayerAction): Promise<void> {
+	/**
+	 * Sends an action. On failure, `error` holds the reason to show.
+	 * @returns whether the server accepted it, for a caller that showed its effect early.
+	 */
+	async send(action: PlayerAction): Promise<boolean> {
 		const result = await postJson(
 			resolve('/guilds/[guildId=snowflake]/player', { guildId: this.guildId }),
 			action
 		);
 		this.error = result.ok ? null : result.error;
+		return result.ok;
 	}
 
 	#receive(data: string): void {

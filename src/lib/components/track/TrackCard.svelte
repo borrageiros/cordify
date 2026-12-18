@@ -37,10 +37,11 @@
 			onplay('last');
 		}}
 	></button>
-	<div class="relative">
+	<!-- Lets clicks through to the card's button: positioned after it, the artwork would take them. -->
+	<div class="pointer-events-none relative">
 		<Artwork src={track.artworkUrl} alt={track.title} size="fill" />
 		<div
-			class="absolute right-2 bottom-2 opacity-100 transition-opacity sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+			class="pointer-events-auto absolute right-2 bottom-2 opacity-100 transition-opacity pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100"
 		>
 			<PlayButton title={track.title} variant="accent" {onplay} />
 		</div>

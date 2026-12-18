@@ -51,7 +51,7 @@
 		<PlayersTable players={stats.players} />
 	</StatsSection>
 
-	<div class="grid gap-8 xl:grid-cols-2">
+	<div class="grid gap-8 @4xl:grid-cols-2">
 		<StatsSection title={locale.t('web.admin.topGuilds')}>
 			<GuildsTable guilds={stats.topGuilds} />
 		</StatsSection>

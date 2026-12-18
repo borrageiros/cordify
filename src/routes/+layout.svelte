@@ -46,6 +46,7 @@
 	user={data.user}
 	isAdmin={data.isAdmin}
 	guilds={data.guilds}
+	listsGuilds={data.activityGuildId === null}
 	activeGuildId={page.params.guildId}
 >
 	{@render children()}

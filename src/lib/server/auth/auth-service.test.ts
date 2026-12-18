@@ -49,7 +49,7 @@ describe('AuthService', () => {
 
 	it('signs in from an Activity with the access token for the SDK', async () => {
 		const auth = createAuth(() => [{ id: 'g1' }]);
-		const login = await auth.completeActivityLogin('code', null);
+		const login = await auth.completeActivityLogin('code', null, null);
 
 		expect(login.accessToken).toBe('abc');
 		expect(auth.getSession(login.sessionToken)?.user.id).toBe('1');
@@ -57,11 +57,48 @@ describe('AuthService', () => {
 
 	it('replaces the previous session when an Activity signs in again', async () => {
 		const auth = createAuth(() => []);
-		const first = await auth.completeActivityLogin('code', null);
-		const second = await auth.completeActivityLogin('code', first.sessionToken);
+		const first = await auth.completeActivityLogin('code', null, null);
+		const second = await auth.completeActivityLogin('code', null, first.sessionToken);
 
 		expect(auth.getSession(first.sessionToken)).toBeUndefined();
 		expect(auth.getSession(second.sessionToken)).toBeDefined();
+	});
+
+	it('reaches only the guild an Activity was opened in', async () => {
+		const auth = createAuth(() => [{ id: 'g1' }, { id: 'g2' }]);
+		const login = await auth.completeActivityLogin('code', 'g2', null);
+		const session = auth.getSession(login.sessionToken);
+		if (session === undefined) throw new Error('no session');
+
+		expect([...(await auth.guildIds(session))]).toEqual(['g2']);
+	});
+
+	it('keeps an Activity to its guild after reading the guilds again', async () => {
+		const auth = createAuth(() => [{ id: 'g1' }, { id: 'g2' }]);
+		const login = await auth.completeActivityLogin('code', 'g1', null);
+		const session = auth.getSession(login.sessionToken);
+		if (session === undefined) throw new Error('no session');
+
+		vi.advanceTimersByTime(GUILDS_TTL_MS);
+		expect([...(await auth.guildIds(session))]).toEqual(['g1']);
+	});
+
+	it('reaches no guild from an Activity opened in a guild the user is not in', async () => {
+		const auth = createAuth(() => [{ id: 'g1' }]);
+		const login = await auth.completeActivityLogin('code', 'g9', null);
+		const session = auth.getSession(login.sessionToken);
+		if (session === undefined) throw new Error('no session');
+
+		expect((await auth.guildIds(session)).size).toBe(0);
+	});
+
+	it('reaches every guild of the user from an Activity opened in a DM', async () => {
+		const auth = createAuth(() => [{ id: 'g1' }, { id: 'g2' }]);
+		const login = await auth.completeActivityLogin('code', null, null);
+		const session = auth.getSession(login.sessionToken);
+		if (session === undefined) throw new Error('no session');
+
+		expect((await auth.guildIds(session)).size).toBe(2);
 	});
 
 	it('reads the guilds again once they are stale', async () => {

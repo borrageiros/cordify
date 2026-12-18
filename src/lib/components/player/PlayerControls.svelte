@@ -51,21 +51,23 @@
 			onaction({ type: 'skip' });
 		}}
 	/>
+	<!-- Also in the sound and playback menu. Red on hover: it ends the music and empties the queue. -->
+	<IconButton
+		icon="stop"
+		label={locale.t('web.player.settings.stop')}
+		size="sm"
+		danger
+		disabled={idle}
+		onclick={() => {
+			onaction({ type: 'stop' });
+		}}
+	/>
 	<IconButton
 		icon={snapshot.loop === 'track' ? 'repeatOne' : 'repeat'}
 		label={locale.t(`web.player.loop.${snapshot.loop}`)}
 		active={snapshot.loop !== 'off'}
 		onclick={() => {
 			onaction({ type: 'loop', mode: nextLoopMode(snapshot.loop) });
-		}}
-	/>
-	<IconButton
-		icon="stop"
-		label={locale.t('web.player.stop')}
-		size="sm"
-		disabled={idle}
-		onclick={() => {
-			onaction({ type: 'stop' });
 		}}
 	/>
 </div>

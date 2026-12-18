@@ -10,9 +10,12 @@ import { activityLoginResponseSchema, type ActivityLoginRequest } from '#lib/typ
 
 const LOGIN_TIMEOUT_MS = 15_000;
 
-/** Posts the code from `authorize()` and returns the access token for `authenticate()`. */
-async function signIn(code: string): Promise<string> {
-	const body: ActivityLoginRequest = { code };
+/**
+ * Posts the code from `authorize()`, with the guild the Activity was opened in, and returns the
+ * access token for `authenticate()`.
+ */
+async function signIn(code: string, guildId: string | null): Promise<string> {
+	const body: ActivityLoginRequest = { code, guildId };
 	const response = await fetch(resolve('/auth/activity'), {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },
@@ -25,7 +28,8 @@ async function signIn(code: string): Promise<string> {
 
 /**
  * Connects to the Discord client and signs in, asking for consent the first time.
- * Each launch signs in again: the server replaces the previous session.
+ * Each launch signs in again: the server replaces the previous session, and the new one reaches
+ * only the guild the Activity was opened in.
  * @throws when this page is not inside Discord, the user declines, or the login fails.
  */
 export async function connectActivity(clientId: string): Promise<DiscordSDK> {
@@ -41,6 +45,6 @@ export async function connectActivity(clientId: string): Promise<DiscordSDK> {
 		prompt: 'none',
 		scope: ['identify', 'guilds']
 	});
-	await sdk.commands.authenticate({ access_token: await signIn(code) });
+	await sdk.commands.authenticate({ access_token: await signIn(code, sdk.guildId) });
 	return sdk;
 }

@@ -16,3 +16,23 @@ export function moveTarget(from: number, slot: number): number | null {
 	if (slot === from || slot === from + 1) return null;
 	return slot > from ? slot - 1 : slot;
 }
+
+/**
+ * Where an item goes while another one is dragged from `from` towards `slot`, to make room for
+ * it: -1 one place up, 1 one place down, 0 where it is. The dragged item itself follows the
+ * pointer, so it is 0 here.
+ */
+export function dragShift(index: number, from: number, slot: number): -1 | 0 | 1 {
+	const target = moveTarget(from, slot);
+	if (target === null || index === from) return 0;
+	if (target > from && index > from && index <= target) return -1;
+	if (target < from && index >= target && index < from) return 1;
+	return 0;
+}
+
+/** `items` with the one at `from` moved to `to`, as `move` does on the server. */
+export function moveItem<T>(items: readonly T[], from: number, to: number): T[] {
+	const moved = items.toSpliced(from, 1);
+	const item = items[from];
+	return item === undefined ? [...items] : moved.toSpliced(to, 0, item);
+}

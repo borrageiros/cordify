@@ -1,8 +1,7 @@
 import { defineParams } from '@sveltejs/kit/params';
-
-const SNOWFLAKE = /^\d{17,20}$/;
+import { SNOWFLAKE_PATTERN } from '#lib/types/snowflake.ts';
 
 /** Route param matchers. `[guildId=snowflake]` only matches Discord ids. */
 export const params = defineParams({
-	snowflake: (param) => (SNOWFLAKE.test(param) ? param : undefined)
+	snowflake: (param) => (SNOWFLAKE_PATTERN.test(param) ? param : undefined)
 });

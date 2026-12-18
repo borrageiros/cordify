@@ -15,7 +15,6 @@
 	import PlaylistPicker from '#lib/components/library/PlaylistPicker.svelte';
 	import { getLibrary } from '#lib/components/library/library-state.svelte.ts';
 	import Alert from '#lib/components/ui/Alert.svelte';
-	import Drawer from '#lib/components/ui/Drawer.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { PlayerAction } from '#lib/types/player-actions.ts';
 	import { SEARCH_QUERY_PARAM } from '#lib/types/player-actions.ts';
@@ -25,16 +24,17 @@
 		guild: GuildSummary;
 		/** The signed-in user's id, so their own actions are not announced back to them. */
 		selfId: string | null;
+		/** Whether the app has a server list to go back to. Not in an Activity, tied to one server. */
+		listsGuilds: boolean;
 		/** The page: home, search results... */
 		children: Snippet;
 	}
 
-	let { guild, selfId, children }: Props = $props();
+	let { guild, selfId, listsGuilds, children }: Props = $props();
 	const locale = getLocale();
 	const player = getPlayer();
 	const library = getLibrary();
 	const help = getHelp();
-	let queueOpen = $state(false);
 	let middle: HTMLDivElement | undefined = $state();
 
 	// The middle column scrolls on its own, not the window, so SvelteKit's scroll reset on
@@ -54,6 +54,8 @@
 	const homeHref = $derived(resolve('/guilds/[guildId=snowflake]', { guildId: guild.id }));
 	const lyricsHref = $derived(resolve('/guilds/[guildId=snowflake]/lyrics', { guildId: guild.id }));
 	const lyricsOpen = $derived(page.url.pathname === lyricsHref);
+	const queueHref = $derived(resolve('/guilds/[guildId=snowflake]/queue', { guildId: guild.id }));
+	const queueOpen = $derived(page.url.pathname === queueHref);
 	const statsHref = $derived(resolve('/guilds/[guildId=snowflake]/stats', { guildId: guild.id }));
 
 	function act(action: PlayerAction): void {
@@ -68,13 +70,14 @@
 <div class="flex min-h-0 flex-1 gap-6">
 	<div
 		bind:this={middle}
-		class="-mx-3 flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-3 pb-8"
+		class="@container -mx-3 flex min-w-0 flex-1 flex-col gap-6 overflow-y-auto overscroll-contain px-3 pb-8"
 	>
 		<!-- Stays at the top while the page scrolls; the background hides what passes under it. -->
 		<div class="sticky top-0 z-10 -mx-3 flex flex-col gap-4 bg-bg px-3 pt-4 pb-2">
 			<GuildHeader
 				{guild}
-				backHref={resolve('/')}
+				{homeHref}
+				backHref={listsGuilds ? resolve('/') : null}
 				libraryHref={resolve('/guilds/[guildId=snowflake]/library', { guildId: guild.id })}
 				{statsHref}
 				statsOpen={page.url.pathname === statsHref}
@@ -105,46 +108,37 @@
 	{#if loaded !== null}
 		<aside
 			aria-label={locale.t('web.player.nowPlaying')}
-			class="hidden w-80 shrink-0 overflow-y-auto overscroll-contain pt-4 pb-8 xl:block"
+			class="@container hidden w-80 shrink-0 overflow-y-auto overscroll-contain pt-4 pb-8 xl:block"
 		>
-			<NowPlayingPanel {...loaded} onaction={act} />
+			<NowPlayingPanel {...loaded} onsend={(action: PlayerAction) => player.send(action)} />
 		</aside>
 	{/if}
 </div>
-
-<!-- Closing it when the track is gone also resets `queueOpen`, through the dialog's close event. -->
-<Drawer
-	open={queueOpen && loaded !== null}
-	label={locale.t('web.player.nowPlaying')}
-	closeLabel={locale.t('web.player.closeQueue')}
-	onclose={() => {
-		queueOpen = false;
-	}}
->
-	{#if loaded !== null}
-		<NowPlayingPanel {...loaded} onaction={act} />
-	{/if}
-</Drawer>
 
 <PlaylistPicker />
 
 <KeyboardShortcuts snapshot={player.snapshot} onaction={act} />
 <MediaSession snapshot={player.snapshot} onaction={act} />
-<LiveNotices {selfId} />
+<!-- The bottom of the page: the toasts stack just above it, so they never cover the player bar,
+     whatever its height. -->
+<div class="relative">
+	<LiveNotices {selfId} />
 
-<!-- Hidden while nothing is loaded: there is nothing to control. -->
-{#if loaded !== null}
-	<PlayerBar
-		{...loaded}
-		positionMs={player.positionMs}
-		sleepRemainingMs={player.sleepRemainingMs}
-		{lyricsOpen}
-		onlyrics={() => {
-			void goto(lyricsOpen ? homeHref : lyricsHref);
-		}}
-		onaction={act}
-		onqueue={() => {
-			queueOpen = true;
-		}}
-	/>
-{/if}
+	<!-- Hidden while nothing is loaded: there is nothing to control. -->
+	{#if loaded !== null}
+		<PlayerBar
+			{...loaded}
+			positionMs={player.positionMs}
+			sleepRemainingMs={player.sleepRemainingMs}
+			{lyricsOpen}
+			onlyrics={() => {
+				void goto(lyricsOpen ? homeHref : lyricsHref);
+			}}
+			onaction={act}
+			{queueOpen}
+			onqueue={() => {
+				void goto(queueOpen ? homeHref : queueHref);
+			}}
+		/>
+	{/if}
+</div>

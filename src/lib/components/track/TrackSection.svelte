@@ -16,7 +16,7 @@
 {#if tracks.length > 0}
 	<section class="flex flex-col gap-2">
 		<h2 class="text-xl font-bold tracking-tight">{title}</h2>
-		<ul class="-mx-3 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 2xl:grid-cols-6">
+		<ul class="-mx-3 grid grid-cols-2 @xl:grid-cols-3 @2xl:grid-cols-4 @5xl:grid-cols-6">
 			{#each tracks as item (item.id)}
 				<li>
 					<TrackCard

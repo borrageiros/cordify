@@ -133,7 +133,7 @@
 			aria-label={label}
 			class={[
 				align === 'end' ? 'right-0' : 'left-0',
-				'absolute z-20 flex flex-col gap-1 rounded-card bg-surface p-2 shadow-lg',
+				'absolute z-20 flex max-w-screen-inset flex-col gap-1 rounded-card bg-surface p-2 shadow-lg',
 				wide ? 'w-80' : 'w-56',
 				placement === 'up' ? 'bottom-full mb-2' : 'top-full mt-2'
 			]}

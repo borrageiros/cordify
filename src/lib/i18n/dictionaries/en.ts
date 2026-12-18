@@ -144,7 +144,13 @@ export const en = {
 				next: '{name} queued {title} to play next',
 				last: '{name} added {title} to the queue'
 			},
-			addedMany: '{name} added {count} songs to the queue'
+			addedMany: '{name} added {count} songs to the queue',
+			selfAdded: {
+				now: 'Now playing: {title}',
+				next: 'Up next: {title}',
+				last: 'Added to the queue: {title}'
+			},
+			selfAddedMany: '{count} songs added to the queue'
 		},
 		radio: {
 			menu: 'Radio',
@@ -320,7 +326,6 @@ export const en = {
 			pause: 'Pause',
 			next: 'Next',
 			previous: 'Previous',
-			stop: 'Stop',
 			leave: 'Disconnect the bot',
 			inVoiceChannel: 'In a voice channel',
 			shuffle: 'Shuffle',
@@ -334,9 +339,15 @@ export const en = {
 			sleepIn: 'The bot leaves in {time}',
 			sleepAtEnd: 'The bot leaves when this song ends',
 			queueToggle: 'Queue',
-			autoplay: 'Autoplay: keep playing similar songs when the queue ends',
 			autoplayRequester: 'Autoplay',
-			closeQueue: 'Close the queue'
+			settings: {
+				title: 'Sound and playback',
+				back: 'Back',
+				autoplay: 'Autoplay',
+				sleep: 'Sleep timer',
+				sleepAtEnd: 'When the song ends',
+				stop: 'Stop and clear the queue'
+			}
 		},
 		home: {
 			recommended: 'Recommended for this server',
@@ -349,7 +360,8 @@ export const en = {
 			label: 'What do you want to play?',
 			title: 'Results for "{query}"',
 			hint: 'Search for songs and artists, or paste a link to a song or playlist.',
-			playlist: 'Playlist · {count} songs'
+			playlist: 'Playlist · {count} songs',
+			back: "Back to the server's home"
 		},
 		library: {
 			title: 'Your library',
@@ -400,6 +412,8 @@ export const en = {
 			addAll: 'Add all to the queue'
 		},
 		queue: {
+			page: 'Queue',
+			idle: 'Nothing is playing. Search for a song to start.',
 			title: 'Up next',
 			playNow: 'Play {title} now',
 			empty: 'The queue is empty.',

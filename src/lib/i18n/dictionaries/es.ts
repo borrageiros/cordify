@@ -144,7 +144,13 @@ export const es: Dictionary = {
 				next: '{name} ha puesto {title} a continuación',
 				last: '{name} ha añadido {title} a la cola'
 			},
-			addedMany: '{name} ha añadido {count} canciones a la cola'
+			addedMany: '{name} ha añadido {count} canciones a la cola',
+			selfAdded: {
+				now: 'Sonando: {title}',
+				next: 'Siguiente: {title}',
+				last: 'Añadida a la cola: {title}'
+			},
+			selfAddedMany: '{count} canciones añadidas a la cola'
 		},
 		radio: {
 			menu: 'Radio',
@@ -320,7 +326,6 @@ export const es: Dictionary = {
 			pause: 'Pausar',
 			next: 'Siguiente',
 			previous: 'Anterior',
-			stop: 'Detener',
 			leave: 'Desconectar el bot',
 			inVoiceChannel: 'En un canal de voz',
 			shuffle: 'Aleatorio',
@@ -334,9 +339,15 @@ export const es: Dictionary = {
 			sleepIn: 'El bot sale en {time}',
 			sleepAtEnd: 'El bot sale al acabar esta canción',
 			queueToggle: 'Cola',
-			autoplay: 'Reproducción automática: seguir con canciones parecidas al acabar la cola',
 			autoplayRequester: 'Reproducción automática',
-			closeQueue: 'Cerrar la cola'
+			settings: {
+				title: 'Sonido y reproducción',
+				back: 'Atrás',
+				autoplay: 'Reproducción automática',
+				sleep: 'Temporizador',
+				sleepAtEnd: 'Al acabar la canción',
+				stop: 'Detener y vaciar la cola'
+			}
 		},
 		home: {
 			recommended: 'Recomendado para este servidor',
@@ -349,7 +360,8 @@ export const es: Dictionary = {
 			label: '¿Qué quieres reproducir?',
 			title: 'Resultados de "{query}"',
 			hint: 'Busca canciones y artistas, o pega el enlace de una canción o una lista.',
-			playlist: 'Lista · {count} canciones'
+			playlist: 'Lista · {count} canciones',
+			back: 'Volver al inicio del servidor'
 		},
 		library: {
 			title: 'Tu biblioteca',
@@ -400,6 +412,8 @@ export const es: Dictionary = {
 			addAll: 'Añadir todo a la cola'
 		},
 		queue: {
+			page: 'Cola',
+			idle: 'No suena nada. Busca una canción para empezar.',
 			title: 'A continuación',
 			playNow: 'Reproducir {title} ahora',
 			empty: 'La cola está vacía.',

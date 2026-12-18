@@ -22,7 +22,7 @@
      plays there (or the server's icon), and a button to open its player. -->
 <section
 	aria-label={locale.t('web.presence.title')}
-	class="flex flex-col gap-4 rounded-card bg-surface/60 p-4 sm:flex-row sm:items-center sm:p-5"
+	class="flex flex-col gap-4 rounded-card bg-surface/60 p-4 sm:p-5 @xl:flex-row @xl:items-center"
 >
 	<div class="flex min-w-0 flex-1 items-center gap-4">
 		{#if guild.activity.kind === 'silent'}

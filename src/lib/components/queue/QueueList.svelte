@@ -4,50 +4,94 @@
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { PlayerAction } from '#lib/types/player-actions.ts';
 	import type { QueueEntry } from '#lib/types/player.ts';
-	import { moveTarget, slotAt } from '#lib/utils/drop-slot.ts';
+	import { dragShift, moveItem, moveTarget, slotAt } from '#lib/utils/drop-slot.ts';
 
 	interface Props {
 		entries: readonly QueueEntry[];
-		onaction: (action: PlayerAction) => void;
+		/** Sends an action and tells whether the server accepted it, to undo a move shown early. */
+		onsend: (action: PlayerAction) => Promise<boolean>;
 	}
 
-	let { entries, onaction }: Props = $props();
+	let { entries, onsend }: Props = $props();
 	const locale = getLocale();
 
-	/** The entry being dragged and the gap it would drop into. */
-	let drag: { entryId: string; from: number; slot: number } | null = $state(null);
+	/**
+	 * The entry being dragged: where it was, the gap it would drop into, and how far it is from
+	 * its place. Positions are taken when the drag starts, relative to the list, so the items
+	 * moving aside do not change them and a scrolling list is still followed.
+	 */
+	interface Drag {
+		readonly entryId: string;
+		readonly from: number;
+		/** Vertical middle of each item, from the top of the list. */
+		readonly middles: readonly number[];
+		/** Height of the dragged item: how far the others move to make room. */
+		readonly heightPx: number;
+		/** Where the pointer was on the item when the drag started, from the top of the list. */
+		readonly grabY: number;
+		slot: number;
+		offsetY: number;
+	}
+
+	let drag = $state<Drag | null>(null);
 	let list: HTMLOListElement | undefined = $state();
 
-	/** Read on every move, since the list may scroll while dragging. */
-	function slotUnder(y: number): number {
-		const items = list === undefined ? [] : [...list.children];
-		return slotAt(
-			items.map((item) => {
-				const box = item.getBoundingClientRect();
-				return box.top + box.height / 2;
-			}),
-			y
-		);
+	/**
+	 * A move just dropped, shown until the server's next queue replaces `entries`, so the list
+	 * does not jump back to the old order in between. Tied to the `entries` it was made on.
+	 */
+	let dropped = $state<{ basis: readonly QueueEntry[]; from: number; to: number } | null>(null);
+	const shown = $derived(
+		dropped !== null && dropped.basis === entries
+			? moveItem(entries, dropped.from, dropped.to)
+			: entries
+	);
+
+	function listTop(): number {
+		return list?.getBoundingClientRect().top ?? 0;
 	}
 
-	function move(entryId: string, toIndex: number): void {
-		onaction({ type: 'move', entryId, toIndex });
+	function startDrag(entryId: string, from: number, y: number): void {
+		const top = listTop();
+		const boxes = [...(list?.children ?? [])].map((item) => item.getBoundingClientRect());
+		drag = {
+			entryId,
+			from,
+			middles: boxes.map((box) => box.top - top + box.height / 2),
+			heightPx: boxes[from]?.height ?? 0,
+			grabY: y - top,
+			slot: from,
+			offsetY: 0
+		};
 	}
 
-	function drop(dropped: boolean): void {
+	function moveDrag(y: number): void {
+		if (drag === null) return;
+		const inList = y - listTop();
+		drag.slot = slotAt(drag.middles, inList);
+		drag.offsetY = inList - drag.grabY;
+	}
+
+	async function move(entryId: string, toIndex: number): Promise<void> {
+		const accepted = await onsend({ type: 'move', entryId, toIndex });
+		// Refused (such as by someone outside the voice channel): back to the real order.
+		if (!accepted) dropped = null;
+	}
+
+	function drop(isDropped: boolean): void {
 		const target = drag === null ? null : moveTarget(drag.from, drag.slot);
-		if (dropped && drag !== null && target !== null) move(drag.entryId, target);
+		if (isDropped && drag !== null && target !== null) {
+			dropped = { basis: entries, from: drag.from, to: target };
+			void move(drag.entryId, target);
+		}
 		drag = null;
 	}
 
-	/** A line over the gap where the entry would land: above its item, or below the last one. */
-	function dropLine(index: number): string {
-		if (drag === null || moveTarget(drag.from, drag.slot) === null) return '';
-		if (drag.slot === index)
-			return 'before:absolute before:inset-x-3 before:-top-px before:h-0.5 before:rounded-pill before:bg-accent';
-		if (drag.slot === entries.length && index === entries.length - 1)
-			return 'after:absolute after:inset-x-3 after:-bottom-px after:h-0.5 after:rounded-pill after:bg-accent';
-		return '';
+	/** The dragged item follows the pointer; the others slide aside to open its gap. */
+	function offsetOf(index: number): number {
+		if (drag === null) return 0;
+		if (index === drag.from) return drag.offsetY;
+		return dragShift(index, drag.from, drag.slot) * drag.heightPx;
 	}
 </script>
 
@@ -58,7 +102,7 @@
 			<Button
 				variant="ghost"
 				onclick={() => {
-					onaction({ type: 'clear' });
+					void onsend({ type: 'clear' });
 				}}
 			>
 				{locale.t('web.queue.clear')}
@@ -69,28 +113,37 @@
 		<p class="text-sm text-text-muted">{locale.t('web.queue.empty')}</p>
 	{:else}
 		<ol bind:this={list} class={['flex flex-col', drag !== null && 'select-none']}>
-			{#each entries as entry, index (entry.entryId)}
-				<li class={['relative', dropLine(index)]}>
+			{#each shown as entry, index (entry.entryId)}
+				<!-- While dragging, the others slide (unless motion is reduced); on drop the list
+				     takes its new order at once, with nothing left to animate. -->
+				<li
+					class={[
+						'relative',
+						drag !== null && index !== drag.from && 'motion-safe:transition-transform',
+						drag?.from === index && 'z-10'
+					]}
+					style:transform={offsetOf(index) === 0
+						? undefined
+						: `translateY(${String(offsetOf(index))}px)`}
+				>
 					<QueueItem
 						{entry}
 						{index}
 						dragging={drag?.entryId === entry.entryId}
 						onjump={() => {
-							onaction({ type: 'jump', entryId: entry.entryId });
+							void onsend({ type: 'jump', entryId: entry.entryId });
 						}}
-						ondragstart={() => {
-							drag = { entryId: entry.entryId, from: index, slot: index };
+						ondragstart={(y: number) => {
+							startDrag(entry.entryId, index, y);
 						}}
-						ondragmove={(y: number) => {
-							if (drag !== null) drag.slot = slotUnder(y);
-						}}
+						ondragmove={moveDrag}
 						ondragend={drop}
 						onstep={(delta: -1 | 1) => {
 							const toIndex = index + delta;
-							if (toIndex >= 0 && toIndex < entries.length) move(entry.entryId, toIndex);
+							if (toIndex >= 0 && toIndex < entries.length) void move(entry.entryId, toIndex);
 						}}
 						onremove={() => {
-							onaction({ type: 'remove', entryId: entry.entryId });
+							void onsend({ type: 'remove', entryId: entry.entryId });
 						}}
 					/>
 				</li>

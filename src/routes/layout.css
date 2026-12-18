@@ -26,6 +26,14 @@
 	   top borders line up. */
 	--spacing-dock: 6rem;
 
+	/* The player bar: the controls in the middle, the song and the other buttons at the sides. The
+	   middle is a third of the bar but never narrower than its controls, and the sides stay equal,
+	   so the controls are always centered. */
+	--grid-template-columns-player: minmax(0, 1fr) minmax(min-content, 1fr) minmax(0, 1fr);
+
+	/* Floating panels (menus, toasts) never wider than the screen, with a margin on each side. */
+	--max-width-screen-inset: calc(100vw - 2rem);
+
 	--radius-card: 1rem;
 	--radius-pill: 9999px;
 
@@ -39,6 +47,19 @@
 			transform: scaleY(0.15);
 		}
 		to {
+			transform: scaleY(1);
+		}
+	}
+
+	/* The bars of the loading wave: each bar starts a little later, so a crest runs across. */
+	--animate-wave: wave 1s ease-in-out infinite;
+
+	@keyframes wave {
+		0%,
+		100% {
+			transform: scaleY(0.25);
+		}
+		50% {
 			transform: scaleY(1);
 		}
 	}

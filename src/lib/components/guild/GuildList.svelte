@@ -27,7 +27,7 @@
 			</Button>
 		</div>
 	{:else}
-		<ul class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+		<ul class="grid grid-cols-2 gap-4 @xl:grid-cols-3 @2xl:grid-cols-4 @4xl:grid-cols-5">
 			{#each guilds as guild (guild.id)}
 				<li><GuildCard {guild} /></li>
 			{/each}

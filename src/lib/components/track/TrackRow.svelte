@@ -13,7 +13,7 @@
 		detail?: string;
 		/** Always visible at the start, such as a drag handle. */
 		leading?: Snippet;
-		/** Buttons at the end, shown on hover or focus on larger screens. */
+		/** Buttons at the end: with a mouse, shown on hover or focus; on touch screens, always. */
 		actions?: Snippet;
 		/** Makes the whole row a button, such as "add to the queue", named by `selectLabel`. */
 		onselect?: () => void;
@@ -42,14 +42,20 @@
 	{/if}
 	<div class="min-w-0 flex-1"><TrackSummary {track} /></div>
 	{#if detail !== undefined}
-		<span class="hidden w-32 truncate text-xs text-text-muted md:inline">{detail}</span>
+		<span class="hidden w-32 truncate text-xs text-text-muted @xl:inline">{detail}</span>
 	{/if}
 	<span class="text-xs text-text-muted tabular-nums">
 		{track.isStream ? locale.t('web.player.live') : formatDuration(track.durationMs)}
 	</span>
 	{#if actions !== undefined}
+		<!-- With a mouse, the actions show on hover or focus. In a narrow column (the queue beside
+		     the page) they also take no room while hidden: they show over the end of the row
+		     instead, so the title keeps the width. -->
 		<div
-			class="relative flex opacity-100 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100"
+			class={[
+				'relative flex opacity-100 pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100',
+				'pointer-fine:@max-xl:absolute pointer-fine:@max-xl:inset-y-0 pointer-fine:@max-xl:right-3 pointer-fine:@max-xl:items-center pointer-fine:@max-xl:bg-surface-hover pointer-fine:@max-xl:pl-2'
+			]}
 		>
 			{@render actions()}
 		</div>

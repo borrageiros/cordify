@@ -11,6 +11,11 @@ export const load: LayoutServerLoad = async ({ locals, request }) => ({
 	user: locals.session?.user ?? null,
 	/** Shows the admin panel in the profile menu. `/admin` checks it again on its own. */
 	isAdmin: locals.session !== null && isAdmin(locals.session.user.id),
+	/**
+	 * Inside an Activity opened in a server: the only server the session reaches. The app then
+	 * opens it directly and does not list servers.
+	 */
+	activityGuildId: locals.session?.activityGuildId ?? null,
 	/** Servers shared by the user and the bot, for the sidebar and the home page. */
 	guilds:
 		locals.session === null

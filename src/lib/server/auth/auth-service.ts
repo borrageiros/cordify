@@ -37,24 +37,30 @@ export class AuthService {
 	 * @returns the session token for the cookie.
 	 */
 	async completeLogin(code: string, redirectUri: string): Promise<string> {
-		return this.#signIn(await exchangeCode(this.oauth, code, redirectUri));
+		return this.#signIn(await exchangeCode(this.oauth, code, redirectUri), null);
 	}
 
 	/**
 	 * Login inside a Discord Activity, with a code from the SDK's `authorize()`, which is issued
 	 * without a redirect URI. Each launch signs in again, so the session of `previousToken`, if
 	 * any, is replaced instead of left behind.
+	 * @param guildId the guild the Activity was opened in, which becomes the only one the session
+	 *   reaches; `null` in a DM.
 	 * @returns the session token for the cookie, and the access token for the SDK's
 	 *   `authenticate()`.
 	 */
-	async completeActivityLogin(code: string, previousToken: string | null): Promise<ActivityLogin> {
+	async completeActivityLogin(
+		code: string,
+		guildId: string | null,
+		previousToken: string | null
+	): Promise<ActivityLogin> {
 		const token = await exchangeCode(this.oauth, code);
-		const sessionToken = await this.#signIn(token);
+		const sessionToken = await this.#signIn(token, guildId);
 		if (previousToken !== null) this.store.delete(previousToken);
 		return { sessionToken, accessToken: token.accessToken };
 	}
 
-	async #signIn(token: OAuthToken): Promise<string> {
+	async #signIn(token: OAuthToken, activityGuildId: string | null): Promise<string> {
 		const [user, guildIds] = await Promise.all([
 			fetchUser(this.oauth, token),
 			fetchGuildIds(this.oauth, token)
@@ -69,7 +75,8 @@ export class AuthService {
 			},
 			token,
 			guildIds: new Set(guildIds),
-			guildsFetchedAt: Date.now()
+			guildsFetchedAt: Date.now(),
+			activityGuildId
 		});
 	}
 
@@ -88,10 +95,18 @@ export class AuthService {
 	}
 
 	/**
-	 * The guilds the user is in, read again from Discord when older than `GUILDS_TTL_MS`.
-	 * If that fails (expired token, Discord down), the last known list is kept.
+	 * The guilds the session reaches: those the user is in, read again from Discord when older
+	 * than `GUILDS_TTL_MS`, or in an Activity only the guild it was opened in. If reading them
+	 * fails (expired token, Discord down), the last known list is kept.
 	 */
 	async guildIds(session: Session): Promise<ReadonlySet<string>> {
+		const guildIds = await this.#userGuildIds(session);
+		const only = session.activityGuildId;
+		if (only === null) return guildIds;
+		return guildIds.has(only) ? new Set([only]) : new Set();
+	}
+
+	async #userGuildIds(session: Session): Promise<ReadonlySet<string>> {
 		const isFresh = Date.now() - session.guildsFetchedAt < GUILDS_TTL_MS;
 		if (isFresh || session.token.expiresAt <= Date.now()) return session.guildIds;
 		try {

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/Button.svelte';
 	import Chip from '#lib/components/ui/Chip.svelte';
+	import LoadingWave from '#lib/components/ui/LoadingWave.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import {
 		MAX_PLAYLIST_NAME_LENGTH,
@@ -105,6 +106,9 @@
 		{/each}
 	</fieldset>
 	<Button type="submit">
+		{#if pending}
+			<LoadingWave />
+		{/if}
 		{locale.t(pending ? 'web.library.creating' : 'web.library.create')}
 	</Button>
 </form>

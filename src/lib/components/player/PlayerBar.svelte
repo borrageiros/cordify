@@ -1,21 +1,15 @@
 <script lang="ts">
-	import EffectsPanel from './EffectsPanel.svelte';
-	import EqualizerPanel from './EqualizerPanel.svelte';
+	import PlaybackSettings from './PlaybackSettings.svelte';
 	import PlayerControls from './PlayerControls.svelte';
 	import ProgressBar from './ProgressBar.svelte';
-	import SleepTimerMenu from './SleepTimerMenu.svelte';
 	import TrackSummary from './TrackSummary.svelte';
 	import VolumeControl from './VolumeControl.svelte';
 	import LikeButton from '#lib/components/library/LikeButton.svelte';
-	import RadioMenu from '#lib/components/radio/RadioMenu.svelte';
-	import Dropdown from '#lib/components/ui/Dropdown.svelte';
+	import TrackOptions from '#lib/components/track/TrackOptions.svelte';
 	import IconButton from '#lib/components/ui/IconButton.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
-	import type { Effects } from '#lib/types/effects.ts';
-	import type { Equalizer } from '#lib/types/equalizer.ts';
 	import type { PlayerAction } from '#lib/types/player-actions.ts';
 	import type { PlayerSnapshot, QueueEntry } from '#lib/types/player.ts';
-	import type { SleepChoice } from '#lib/types/sleep-timer.ts';
 
 	interface Props {
 		snapshot: PlayerSnapshot;
@@ -28,7 +22,8 @@
 		lyricsOpen: boolean;
 		onlyrics: () => void;
 		onaction: (action: PlayerAction) => void;
-		/** Opens the queue on screens too narrow to show it beside the page. */
+		/** Whether the queue page is open: the queue button then closes it. */
+		queueOpen: boolean;
 		onqueue: () => void;
 	}
 
@@ -40,6 +35,7 @@
 		lyricsOpen,
 		onlyrics,
 		onaction,
+		queueOpen,
 		onqueue
 	}: Props = $props();
 	const locale = getLocale();
@@ -49,13 +45,13 @@
      large screens it is as tall as the sidebar's profile next to it, so their borders line up. -->
 <section
 	aria-label={locale.t('web.player.bar')}
-	class="-mx-4 grid shrink-0 gap-3 border-t border-border bg-sidebar px-4 py-3 sm:-mx-6 sm:px-6 md:grid-cols-3 md:items-center lg:h-dock"
+	class="-mx-4 grid shrink-0 gap-3 border-t border-border bg-sidebar px-4 py-3 sm:-mx-6 sm:px-6 md:grid-cols-player md:items-center lg:h-dock"
 >
 	<div class="min-w-0">
 		<div class="flex items-center gap-2">
 			<TrackSummary track={current.track} />
 			<LikeButton track={current.track} trackRef={{ entryId: current.entryId }} />
-			<RadioMenu track={current.track} trackRef={{ entryId: current.entryId }} placement="up" />
+			<TrackOptions track={current.track} trackRef={{ entryId: current.entryId }} placement="up" />
 		</div>
 	</div>
 
@@ -70,56 +66,22 @@
 		/>
 	</div>
 
-	<div class="flex items-center justify-end gap-2">
-		<IconButton
-			icon="autoplay"
-			label={locale.t('web.player.autoplay')}
-			active={snapshot.autoplay}
-			onclick={() => {
-				onaction({ type: 'autoplay', enabled: !snapshot.autoplay });
-			}}
-		/>
+	<div class="flex min-w-0 items-center justify-end gap-2">
 		<IconButton
 			icon="microphone"
 			label={locale.t('web.player.lyrics')}
 			active={lyricsOpen}
 			onclick={onlyrics}
 		/>
-		<div class="xl:hidden">
-			<IconButton icon="queue" label={locale.t('web.player.queueToggle')} onclick={onqueue} />
-		</div>
-		<Dropdown icon="equalizer" label={locale.t('web.player.equalizer')} placement="up" wide>
-			<EqualizerPanel
-				equalizer={snapshot.equalizer}
-				onchange={(equalizer: Equalizer) => {
-					onaction({ type: 'equalizer', equalizer });
-				}}
-			/>
-		</Dropdown>
-		<Dropdown icon="effects" label={locale.t('web.player.effects')} placement="up" wide>
-			<EffectsPanel
-				effects={snapshot.effects}
-				onchange={(effects: Effects) => {
-					onaction({ type: 'effects', effects });
-				}}
-			/>
-		</Dropdown>
-		<SleepTimerMenu
-			sleep={snapshot.sleep}
-			remainingMs={sleepRemainingMs}
-			onchoose={(choice: SleepChoice) => {
-				onaction({ type: 'sleep', choice });
-			}}
-		/>
 		<IconButton
-			icon="power"
-			label={locale.t('web.player.leave')}
-			danger
-			onclick={() => {
-				onaction({ type: 'leave' });
-			}}
+			icon="queue"
+			label={locale.t('web.player.queueToggle')}
+			active={queueOpen}
+			onclick={onqueue}
 		/>
-		<div class="hidden md:block">
+		<PlaybackSettings {snapshot} {sleepRemainingMs} {onaction} />
+		<!-- Narrows before anything else when the bar is short of room. -->
+		<div class="hidden max-w-40 min-w-0 flex-1 md:block">
 			<VolumeControl
 				volume={snapshot.volume}
 				onchange={(volume: number) => {

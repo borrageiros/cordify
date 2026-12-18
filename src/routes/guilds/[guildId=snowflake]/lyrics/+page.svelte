@@ -2,6 +2,7 @@
 	import { APP_NAME } from '#lib/brand.ts';
 	import LyricsView from '#lib/components/lyrics/LyricsView.svelte';
 	import { getPlayer } from '#lib/components/player/player-connection.svelte.ts';
+	import LoadingNote from '#lib/components/ui/LoadingNote.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { PageProps } from './$types';
 
@@ -31,10 +32,10 @@
 			<p class="truncate text-sm text-text-muted">{current.track.author}</p>
 		</header>
 		{#if stale}
-			<p class="text-text-muted" aria-live="polite">{locale.t('web.lyrics.loading')}</p>
+			<LoadingNote message={locale.t('web.lyrics.loading')} />
 		{:else}
 			{#await data.lyrics}
-				<p class="text-text-muted" aria-live="polite">{locale.t('web.lyrics.loading')}</p>
+				<LoadingNote message={locale.t('web.lyrics.loading')} />
 			{:then result}
 				<LyricsView
 					{result}

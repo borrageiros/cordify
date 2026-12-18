@@ -38,20 +38,24 @@
 	const title = $derived(entry.track.title);
 </script>
 
-<div class={['transition-opacity', dragging && 'opacity-40']}>
+<!-- Lifted while dragged: it follows the pointer above the others (moved by the list). -->
+<div class={['rounded-card transition-shadow', dragging && 'bg-surface-hover shadow-lg']}>
 	<TrackRow
 		track={entry.track}
 		number={index + 1}
 		detail={requesterName(entry.requester, locale.t)}
 	>
 		{#snippet leading()}
-			<DragHandle
-				label={locale.t('web.queue.reorder', { title })}
-				onstart={ondragstart}
-				onmove={ondragmove}
-				onend={ondragend}
-				{onstep}
-			/>
+			<!-- Into the row's padding and closer to the number: the handle needs little room. -->
+			<span class="-mr-1 -ml-2 flex">
+				<DragHandle
+					label={locale.t('web.queue.reorder', { title })}
+					onstart={ondragstart}
+					onmove={ondragmove}
+					onend={ondragend}
+					{onstep}
+				/>
+			</span>
 		{/snippet}
 		{#snippet actions()}
 			<RadioMenu track={entry.track} trackRef={{ entryId: entry.entryId }} />

@@ -16,6 +16,8 @@
 		danger?: boolean;
 		/** Marks the selected option of a group, such as the current language. */
 		current?: boolean;
+		/** Makes it a toggle (`aria-pressed`), for a setting that is on or off. */
+		pressed?: boolean | undefined;
 		/** For a button that opens a panel: whether it is open, and the panel's id. */
 		expanded?: boolean;
 		controls?: string;
@@ -30,6 +32,7 @@
 		onclick,
 		danger = false,
 		current,
+		pressed,
 		expanded,
 		controls
 	}: Props = $props();
@@ -75,6 +78,7 @@
 		{onclick}
 		class={classes}
 		aria-current={current === true ? 'true' : undefined}
+		aria-pressed={pressed}
 		aria-expanded={expanded}
 		aria-controls={controls}
 	>

@@ -43,13 +43,13 @@ On the web, the start page greets you, takes you straight to the server whose vo
 - 📊 **Server stats**, from the chart button in the server's header: plays, who played music, a rough listening time, plays over time, and who plays the most, the most played songs and artists, over the last 7 days, 30 days or year.
 - 📻 **Radios**, as in Spotify: from the radio button of any song, the radio of that song or of its artist, about 50 similar songs to play, queue or save as a playlist. When it ends, autoplay carries on if it is on.
 - 💡 **Recommendations** based on what was played recently in the server: YouTube mixes, or Spotify recommendations on nodes that support them.
-- 🎚️ **An equalizer** in the player bar: presets, or five bands (bass to treble) set by hand. It lasts until the bot leaves, like the volume.
-- ✨ **Sound effects** next to it: nightcore and vaporwave presets, or speed and pitch set by hand. The progress bar follows the speed. They last until the bot leaves, too.
+- 🎚️ **An equalizer** in the player bar's sound and playback menu: presets, or five bands (bass to treble) set by hand. It lasts until the bot leaves, like the volume.
+- ✨ **Sound effects** in the same menu: nightcore and vaporwave presets, or speed and pitch set by hand. The progress bar follows the speed. They last until the bot leaves, too.
 - 🎤 **Synced lyrics** from [LRCLIB](https://lrclib.net), from the player bar: the current line follows the song, and clicking a line jumps there. Songs without timed lyrics show the plain text.
-- 🌙 **A sleep timer** in the player bar: the bot leaves the voice channel after 15 to 90 minutes, or when the current song ends.
-- 🎲 **Autoplay**, switched per server from the player bar: when the queue ends, the bot keeps playing similar songs.
-- 📋 **The queue** beside the page (or in a drawer on small screens). Drag songs to reorder them, or play any of them right away.
-- 🔔 **Live notices**: a short message when someone else adds songs, from Discord or the web.
+- 🌙 **A sleep timer** in that menu too: the bot leaves the voice channel after 15 to 90 minutes, or when the current song ends.
+- 🎲 **Autoplay**, switched per server from that menu: when the queue ends, the bot keeps playing similar songs.
+- 📋 **The queue** beside the page on wide screens, and on a page of its own from the player bar's queue button. Drag songs to reorder them, or play any of them right away.
+- 🔔 **Live notices**: a short message when someone else adds songs, from Discord or the web, and a confirmation when you add them yourself.
 - 📱 **Installable**: add it to your phone's home screen or install it from the browser, and it opens in its own window.
 - ⌨️ **Media keys and shortcuts**: the media keys, headphone buttons and the phone's lock screen control the bot and show its song. Space plays or pauses, and `/` or Ctrl+F jumps to the search.
 - ❔ **The Discord commands**, with their aliases and options, from the profile menu or the **?** in a server's header.
@@ -194,7 +194,7 @@ Global commands can take a while to show up in Discord. To try them right away i
 
 ### 5. Optional: the Discord Activity
 
-The web player can also open inside Discord, as an Activity. It is the same app: nothing changes for people who open it by link.
+The web player can also open inside Discord, as an Activity. It is the same app: nothing changes for people who open it by link. Inside a server, the Activity opens that server's player directly and reaches no other one: it does not list servers.
 
 1. In the [Developer Portal](https://discord.com/developers/applications), open the application:
    - **Activities → Settings**: turn on **Enable Activities**. Discord adds a **Launch** command for it.

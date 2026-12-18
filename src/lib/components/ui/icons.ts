@@ -20,6 +20,7 @@ export const ICONS = {
 	down: { d: 'M6 9l6 6 6-6', filled: false },
 	search: { d: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM21 21l-5-5', filled: false },
 	back: { d: 'M19 12H5M12 19l-7-7 7-7', filled: false },
+	chevronRight: { d: 'M9 18l6-6-6-6', filled: false },
 	queue: { d: 'M3 6h18M3 12h18M3 18h12', filled: false },
 	playNext: { d: 'M3 6h13M3 12h9M3 18h9M16 15l5 3-5 3z', filled: false },
 	queueAdd: { d: 'M3 6h13M3 12h13M3 18h8M18 15v6M15 18h6', filled: false },

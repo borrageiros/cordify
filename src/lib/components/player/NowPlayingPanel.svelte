@@ -9,10 +9,11 @@
 		snapshot: PlayerSnapshot;
 		/** The loaded track: the panel is only shown while there is one. */
 		current: QueueEntry;
-		onaction: (action: PlayerAction) => void;
+		/** Sends an action and tells whether the server accepted it. */
+		onsend: (action: PlayerAction) => Promise<boolean>;
 	}
 
-	let { snapshot, current, onaction }: Props = $props();
+	let { snapshot, current, onsend }: Props = $props();
 	const locale = getLocale();
 </script>
 
@@ -20,5 +21,5 @@
 <div class="flex flex-col gap-8">
 	<p class="text-sm font-bold">{locale.t('web.player.nowPlaying')}</p>
 	<NowPlaying entry={current} />
-	<QueueList entries={snapshot.upcoming} {onaction} />
+	<QueueList entries={snapshot.upcoming} {onsend} />
 </div>

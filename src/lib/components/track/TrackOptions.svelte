@@ -12,12 +12,15 @@
 		track: Track;
 		/** How the server finds this track again, for the library and the radios. */
 		trackRef: TrackRef;
-		onplay: (position: QueuePosition) => void;
+		/** Queues the track. Leave out for the one playing, which is already in the queue. */
+		onplay?: ((position: QueuePosition) => void) | undefined;
+		/** `up` in the player bar, at the bottom of the screen. */
+		placement?: 'up' | 'down';
 		/** Items of the page the track is on, such as "remove from this playlist". */
 		extra?: Snippet<[close: () => void]> | undefined;
 	}
 
-	let { track, trackRef, onplay, extra }: Props = $props();
+	let { track, trackRef, onplay, placement = 'down', extra }: Props = $props();
 	const locale = getLocale();
 	const library = getLibrary();
 	const liked = $derived(library.isLiked(track));
@@ -35,21 +38,26 @@
 	icon="more"
 	size="sm"
 	wide
+	{placement}
 	label={locale.t('web.track.options.label', { title: track.title })}
 >
 	{#snippet children(close: () => void)}
-		{#each QUEUE_OPTIONS as option (option.position)}
-			<MenuItem
-				icon={option.icon}
-				label={locale.t(option.key)}
-				onclick={() => {
-					close();
-					onplay(option.position);
-				}}
-			/>
-		{/each}
+		{#if onplay !== undefined}
+			{#each QUEUE_OPTIONS as option (option.position)}
+				<MenuItem
+					icon={option.icon}
+					label={locale.t(option.key)}
+					onclick={() => {
+						close();
+						onplay(option.position);
+					}}
+				/>
+			{/each}
+		{/if}
 		{#if library.view !== null}
-			<hr class="my-1 border-border" />
+			{#if onplay !== undefined}
+				<hr class="my-1 border-border" />
+			{/if}
 			<MenuItem
 				icon="playlistAdd"
 				label={locale.t('web.track.options.addToPlaylist')}

@@ -5,7 +5,8 @@ const data: NewSession = {
 	user: { id: '1', username: 'user', displayName: 'User', avatarUrl: 'https://example.com/a.png' },
 	token: { accessToken: 'access', expiresAt: Number.MAX_SAFE_INTEGER },
 	guildIds: new Set(['g']),
-	guildsFetchedAt: 0
+	guildsFetchedAt: 0,
+	activityGuildId: null
 };
 
 describe('SessionStore', () => {

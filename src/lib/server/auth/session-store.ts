@@ -14,6 +14,11 @@ export interface Session {
 	guildIds: ReadonlySet<string>;
 	/** When `guildIds` was last read from Discord, in epoch milliseconds. */
 	guildsFetchedAt: number;
+	/**
+	 * The guild the Discord Activity was opened in: the session reaches only that one. `null` for
+	 * a web login, and for an Activity opened in a DM.
+	 */
+	readonly activityGuildId: string | null;
 	readonly expiresAt: number;
 }
 

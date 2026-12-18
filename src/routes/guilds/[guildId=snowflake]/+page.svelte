@@ -2,6 +2,7 @@
 	import { APP_NAME } from '#lib/brand.ts';
 	import { getPlayer } from '#lib/components/player/player-connection.svelte.ts';
 	import TrackSection from '#lib/components/track/TrackSection.svelte';
+	import LoadingNote from '#lib/components/ui/LoadingNote.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import type { QueuePosition } from '#lib/types/player.ts';
 	import type { PageProps } from './$types';
@@ -21,9 +22,7 @@
 
 {#await data.recommended}
 	{#if data.home.recent.length > 0}
-		<p class="text-sm text-text-muted" aria-live="polite">
-			{locale.t('web.home.loadingRecommended')}
-		</p>
+		<LoadingNote message={locale.t('web.home.loadingRecommended')} size="sm" />
 	{/if}
 {:then recommended}
 	<TrackSection title={locale.t('web.home.recommended')} tracks={recommended} onplay={play} />

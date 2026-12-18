@@ -12,10 +12,12 @@
 		/** Shows the admin panel in the profile menu. */
 		isAdmin: boolean;
 		guilds: readonly GuildSummary[];
+		/** Shows the servers. Off in an Activity, which is tied to one server. */
+		listsGuilds: boolean;
 		activeGuildId: string | undefined;
 	}
 
-	let { user, isAdmin, guilds, activeGuildId }: Props = $props();
+	let { user, isAdmin, guilds, listsGuilds, activeGuildId }: Props = $props();
 	const library = getLibrary();
 </script>
 
@@ -24,7 +26,9 @@
 <aside class="hidden h-full w-64 shrink-0 flex-col gap-6 bg-sidebar px-3 pt-5 lg:flex">
 	<div class="px-3"><Brand /></div>
 	<div class="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain">
-		<GuildNav {guilds} activeId={activeGuildId} compact={library.view !== null} />
+		{#if listsGuilds}
+			<GuildNav {guilds} activeId={activeGuildId} compact={library.view !== null} />
+		{/if}
 		{#if library.view !== null && library.guildId !== null}
 			<LibraryNav guildId={library.guildId} view={library.view} currentPath={page.url.pathname} />
 		{/if}

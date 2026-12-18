@@ -15,7 +15,7 @@
 	const asPercent = (level: number): string => `${String(level)}%`;
 </script>
 
-<div class="flex w-40 items-center gap-2 text-text-muted">
+<div class="flex w-full items-center gap-2 text-text-muted">
 	<Icon name="volume" size="sm" />
 	<Slider
 		value={volume}

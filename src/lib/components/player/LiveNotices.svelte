@@ -4,7 +4,7 @@
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 
 	interface Props {
-		/** The signed-in user: their own additions need no notice. */
+		/** The signed-in user: their own additions are told in their own words. */
 		selfId: string | null;
 	}
 
@@ -22,6 +22,11 @@
 
 	function textOf(notice: TracksAddedNotice): string {
 		const params = { name: notice.requester.displayName, title: notice.title, count: notice.count };
+		// Confirms the user's own additions once the server has them, wherever the queue is.
+		if (notice.requester.id === selfId) {
+			if (notice.count > 1) return locale.t('web.notices.selfAddedMany', params);
+			return locale.t(`web.notices.selfAdded.${notice.position}`, params);
+		}
 		if (notice.count > 1) return locale.t('web.notices.addedMany', params);
 		return locale.t(`web.notices.added.${notice.position}`, params);
 	}
@@ -30,7 +35,6 @@
 	$effect(() => {
 		const timers: ReturnType<typeof setTimeout>[] = [];
 		const stop = player.onTracksAdded((notice) => {
-			if (notice.requester.id === selfId) return;
 			const id = nextId++;
 			toasts = [...toasts, { id, text: textOf(notice) }].slice(-MAX_NOTICES);
 			timers.push(
@@ -46,5 +50,6 @@
 	});
 </script>
 
-<!-- "Ana added X": what others add to the queue, from Discord or the web. -->
+<!-- What is added to the queue, from Discord or the web: "Ana added X" for others' additions,
+     "Added to the queue: X" for the user's own. -->
 <ToastStack {toasts} />

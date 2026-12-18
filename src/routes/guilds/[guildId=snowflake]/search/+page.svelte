@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { resolve } from '$app/paths';
 	import { APP_NAME } from '#lib/brand.ts';
 	import { getPlayer } from '#lib/components/player/player-connection.svelte.ts';
 	import TrackListView from '#lib/components/track/TrackListView.svelte';
@@ -11,13 +12,18 @@
 	const locale = getLocale();
 	const player = getPlayer();
 
+	const back = $derived({
+		href: resolve('/guilds/[guildId=snowflake]', { guildId: data.guild.id }),
+		label: locale.t('web.search.back')
+	});
+
 	function play(trackIds: string[], position: QueuePosition): void {
 		void player.send({ type: 'enqueue', trackIds, position });
 	}
 </script>
 
 <svelte:head>
-	<title>{data.query === '' ? data.guild.name : data.query} · {APP_NAME}</title>
+	<title>{data.guild.name} · {APP_NAME}</title>
 </svelte:head>
 
 {#if data.query === ''}
@@ -30,6 +36,7 @@
 		subtitle={data.result.playlistName === null
 			? undefined
 			: locale.t('web.search.playlist', { count: data.result.tracks.length })}
+		{back}
 		tracks={data.result.tracks}
 		playable={data.result.playlistName !== null}
 		onplay={play}

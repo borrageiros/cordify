@@ -49,7 +49,7 @@
 	/>
 	<StatTiles {tiles} />
 	<ActivitySection activity={stats.activity} />
-	<div class="grid gap-8 xl:grid-cols-2">
+	<div class="grid gap-8 @4xl:grid-cols-2">
 		<StatsSection title={locale.t('web.stats.topPeople')}>
 			<PeopleTable people={stats.topPeople} />
 		</StatsSection>

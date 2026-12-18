@@ -8,8 +8,8 @@ import { activityLoginRequestSchema, type ActivityLoginResponse } from '#lib/typ
 
 /**
  * Login inside a Discord Activity, where the iframe cannot be redirected to the consent
- * screen: the SDK's `authorize()` gives the page a code, which it posts here. Sets the session
- * cookie and answers the access token for the SDK's `authenticate()`, or `{ code, params }`.
+ * screen: the SDK's `authorize()` gives the page a code, which it posts here with the guild the
+ * Activity was opened in, the only one the session reaches. Sets the session cookie and answers the access token for the SDK's `authenticate()`, or `{ code, params }`.
  */
 export const POST: RequestHandler = async ({ request, cookies, locals }) => {
 	const body = activityLoginRequestSchema.safeParse(await request.json().catch(() => null));
@@ -17,7 +17,11 @@ export const POST: RequestHandler = async ({ request, cookies, locals }) => {
 		return errorResponse(new AppError('INVALID_REQUEST', 'invalid activity login'), logger, {});
 	}
 	try {
-		const login = await getAuth().completeActivityLogin(body.data.code, locals.sessionToken);
+		const login = await getAuth().completeActivityLogin(
+			body.data.code,
+			body.data.guildId,
+			locals.sessionToken
+		);
 		setActivitySessionCookie(cookies, login.sessionToken);
 		const answer: ActivityLoginResponse = { accessToken: login.accessToken };
 		return Response.json(answer);

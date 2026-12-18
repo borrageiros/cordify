@@ -1,6 +1,5 @@
 <script lang="ts">
 	import Button from '#lib/components/ui/Button.svelte';
-	import Dropdown from '#lib/components/ui/Dropdown.svelte';
 	import MenuHeading from '#lib/components/ui/MenuHeading.svelte';
 	import { getLocale } from '#lib/i18n/locale-state.svelte.ts';
 	import { SLEEP_CHOICES, type SleepChoice, type SleepTimerState } from '#lib/types/sleep-timer.ts';
@@ -28,29 +27,19 @@
 	);
 </script>
 
-<!-- The moon turns accent while the timer runs; the menu says how long is left. -->
-<Dropdown
-	icon="moon"
-	label={locale.t('web.player.sleep')}
-	placement="up"
-	highlighted={sleep !== null}
->
-	{#snippet children(close: () => void)}
-		<MenuHeading>{locale.t('web.player.sleep')}</MenuHeading>
-		{#if status !== null}
-			<p class="px-3 pb-1 text-xs text-accent tabular-nums">{status}</p>
-		{/if}
-		{#each SLEEP_CHOICES as choice (choice)}
-			<Button
-				variant="row"
-				current={choice === current}
-				onclick={() => {
-					onchoose(choice);
-					close();
-				}}
-			>
-				{locale.t(`sleep.choices.${choice}`)}
-			</Button>
-		{/each}
-	{/snippet}
-</Dropdown>
+<!-- The sleep timer's choices, with how long is left while it runs. -->
+<MenuHeading>{locale.t('web.player.sleep')}</MenuHeading>
+{#if status !== null}
+	<p class="px-3 pb-1 text-xs text-accent tabular-nums">{status}</p>
+{/if}
+{#each SLEEP_CHOICES as choice (choice)}
+	<Button
+		variant="row"
+		current={choice === current}
+		onclick={() => {
+			onchoose(choice);
+		}}
+	>
+		{locale.t(`sleep.choices.${choice}`)}
+	</Button>
+{/each}
