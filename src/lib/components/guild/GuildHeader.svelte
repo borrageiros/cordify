@@ -61,7 +61,7 @@
 			fallback={guild.name.charAt(0)}
 			shape="rounded"
 		/>
-		<h1 class="truncate text-2xl font-bold tracking-tight hover:underline">{guild.name}</h1>
+		<h1 class="truncate text-2xl font-bold tracking-tight">{guild.name}</h1>
 	</a>
 	{#if !connected}
 		<LoadingNote message={locale.t('web.player.connecting')} size="sm" />
